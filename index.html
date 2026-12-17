@@ -116,7 +116,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       font-size: 11.5px;
     }
 
@@ -124,7 +124,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      min-width: 0;
     }
 
     .status-dot {
@@ -139,6 +139,10 @@
     .status-dot.manual { background: var(--gold); }
     .status-dot.error { background: var(--danger); }
 
+    .bcv-text {
+      min-width: 0;
+    }
+
     .bcv-text strong {
       color: var(--text-bright);
       font-weight: 700;
@@ -148,6 +152,43 @@
       color: var(--muted);
       font-size: 10px;
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bcv-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .bcv-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .bcv-curr-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .bcv-curr-btn.active {
+      background: var(--gold);
+      color: var(--bg);
     }
 
     .btn-refresh {
@@ -155,9 +196,9 @@
       border: 1px solid var(--border);
       color: var(--gold);
       font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
@@ -165,7 +206,7 @@
     }
 
     .btn-refresh:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
       border-color: var(--gold);
     }
 
@@ -531,10 +572,6 @@
       border-color: var(--gold);
     }
 
-    .field.full {
-      grid-column: span 2;
-    }
-
     .field-hint {
       font-size: 10px;
       color: var(--gold);
@@ -591,15 +628,21 @@
       <div class="bcv-info">
         <span id="bcvDot" class="status-dot"></span>
         <div class="bcv-text">
-          <span>BCV: <strong id="bcvBadgeVal">Bs. 939,92</strong></span>
-          <div class="bcv-sub" id="bcvBadgeSub">Cargando tasa oficial...</div>
+          <span><span id="bcvBadgeLabel">$ BCV</span>: <strong id="bcvBadgeVal">Bs. 939,92</strong></span>
+          <div class="bcv-sub" id="bcvBadgeSub">Cargando tasas oficiales...</div>
         </div>
       </div>
-      <button id="refreshBcvBtn" class="btn-refresh" type="button">↻ Actualizar</button>
+      <div class="bcv-actions">
+        <div class="bcv-toggle" role="group" aria-label="Cambiar moneda BCV">
+          <button type="button" class="bcv-curr-btn active" data-bcvcurr="USD">$</button>
+          <button type="button" class="bcv-curr-btn" data-bcvcurr="EUR">€</button>
+        </div>
+        <button id="refreshBcvBtn" class="btn-refresh" type="button" title="Actualizar tasas">↻</button>
+      </div>
     </div>
 
     <div class="tabs" role="tablist">
-      <button class="tab active" data-method="bcv" type="button">Bs. ↔ $ BCV</button>
+      <button class="tab active" data-method="bcv" id="tabBcv" type="button">Bs. ↔ $ BCV</button>
       <button class="tab" data-method="card" type="button">Tarjeta Int.</button>
       <button class="tab" data-method="ves" type="button">Binance VES</button>
     </div>
@@ -653,9 +696,13 @@
         <span>⚙</span>
       </summary>
       <div class="settings-grid">
-        <div class="field full">
-          <label for="cfgBcv">Tasa oficial BCV (Bs./USD)</label>
+        <div class="field">
+          <label for="cfgBcv">Tasa $ BCV (Bs./USD)</label>
           <input type="number" id="cfgBcv" step="0.0001">
+        </div>
+        <div class="field">
+          <label for="cfgEur">Tasa € BCV (Bs./EUR)</label>
+          <input type="number" id="cfgEur" step="0.0001">
         </div>
         <div class="field">
           <label for="cfgBankBuyFee">Compra divisas banco (%)</label>
@@ -695,12 +742,15 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'abaco_calc_cfg_v3';
-    const META_KEY = 'abaco_calc_bcv_meta_v3';
-    const BCV_API_URL = 'https://ve.dolarapi.com/v1/dolares/oficial';
+    const STORAGE_KEY = 'abaco_calc_cfg_v4';
+    const OLD_STORAGE_KEY = 'abaco_calc_cfg_v3';
+    const META_KEY = 'abaco_calc_bcv_meta_v4';
+    const BCV_USD_API_URL = 'https://ve.dolarapi.com/v1/dolares/oficial';
+    const BCV_EUR_API_URL = 'https://ve.dolarapi.com/v1/euros/oficial';
 
     const DEFAULTS = {
       bcv: 939.9151,
+      eur: 1000.0000,
       bankBuyFee: 0.5,
       cardFee: 2.5,
       blockFee: 0.62,
@@ -712,7 +762,8 @@
     let cfg = loadConfig();
     let bcvMeta = loadMeta();
     let method = 'bcv'; // 'bcv' | 'card' | 'ves'
-    let mode = 'fromBalance'; // 'fromBalance' | 'targetUsdt' (reused for bcv: USD->VES / VES->USD)
+    let bcvCurr = 'USD'; // 'USD' | 'EUR'
+    let mode = 'fromBalance'; // 'fromBalance' | 'targetUsdt'
     let vesCurr = 'USD'; // 'USD' | 'VES'
     let lastSummary = '';
 
@@ -720,7 +771,7 @@
 
     function loadConfig() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_STORAGE_KEY) || '{}');
         return { ...DEFAULTS, ...saved };
       } catch {
         return { ...DEFAULTS };
@@ -744,6 +795,18 @@
       localStorage.setItem(META_KEY, JSON.stringify(meta));
     }
 
+    function getActiveBcvRate() {
+      return bcvCurr === 'EUR' ? cfg.eur : cfg.bcv;
+    }
+
+    function getActiveSymbol() {
+      return bcvCurr === 'EUR' ? '€' : '$';
+    }
+
+    function getActiveName() {
+      return bcvCurr === 'EUR' ? 'euros' : 'dólares';
+    }
+
     function getBinanceVesRate() {
       return cfg.bcv * (1 + (cfg.vesSpreadPct / 100));
     }
@@ -756,29 +819,55 @@
     }
 
     function renderBcvBadge(state, subText) {
-      el('bcvBadgeVal').textContent = `Bs. ${fmtNum(cfg.bcv, 4)}`;
+      const sym = getActiveSymbol();
+      el('bcvBadgeLabel').textContent = `${sym} BCV`;
+      el('bcvBadgeVal').textContent = `Bs. ${fmtNum(getActiveBcvRate(), 4)}`;
+      el('tabBcv').textContent = `Bs. ↔ ${sym} BCV`;
       el('bcvDot').className = 'status-dot' + (state ? ' ' + state : '');
       if (subText) el('bcvBadgeSub').textContent = subText;
       el('impliedRateHint').textContent = `≈ Bs. ${fmtNum(getBinanceVesRate())} / USDT`;
     }
 
-    async function fetchBcvRate(manualTrigger = false) {
+    async function fetchBcvRates(manualTrigger = false) {
       if (manualTrigger) {
-        el('refreshBcvBtn').textContent = 'Actualizando...';
+        el('refreshBcvBtn').textContent = '…';
       }
       try {
-        const res = await fetch(BCV_API_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const rate = parseFloat(data.promedio);
-        if (!rate || isNaN(rate)) throw new Error('Tasa inválida');
+        const [usdRes, eurRes] = await Promise.allSettled([
+          fetch(BCV_USD_API_URL, { cache: 'no-store' }),
+          fetch(BCV_EUR_API_URL, { cache: 'no-store' })
+        ]);
 
-        cfg.bcv = Number(rate.toFixed(4));
+        let updatedAny = false;
+        let dateIso = null;
+
+        if (usdRes.status === 'fulfilled' && usdRes.value.ok) {
+          const data = await usdRes.value.json();
+          const rate = parseFloat(data.promedio);
+          if (rate && !isNaN(rate)) {
+            cfg.bcv = Number(rate.toFixed(4));
+            dateIso = data.fechaActualizacion || dateIso;
+            updatedAny = true;
+          }
+        }
+
+        if (eurRes.status === 'fulfilled' && eurRes.value.ok) {
+          const data = await eurRes.value.json();
+          const rate = parseFloat(data.promedio);
+          if (rate && !isNaN(rate)) {
+            cfg.eur = Number(rate.toFixed(4));
+            dateIso = dateIso || data.fechaActualizacion;
+            updatedAny = true;
+          }
+        }
+
+        if (!updatedAny) throw new Error('Sin respuesta válida');
+
         saveConfig();
         syncConfigInputs();
 
-        const dateStr = data.fechaActualizacion
-          ? new Date(data.fechaActualizacion).toLocaleString('es-VE', {
+        const dateStr = dateIso
+          ? new Date(dateIso).toLocaleString('es-VE', {
               day: '2-digit',
               month: '2-digit',
               hour: '2-digit',
@@ -795,12 +884,13 @@
           : 'Sin conexión · tasa guardada';
         renderBcvBadge('error', sub);
       } finally {
-        el('refreshBcvBtn').textContent = '↻ Actualizar';
+        el('refreshBcvBtn').textContent = '↻';
       }
     }
 
     function syncConfigInputs() {
       el('cfgBcv').value = cfg.bcv;
+      el('cfgEur').value = cfg.eur;
       el('cfgBankBuyFee').value = cfg.bankBuyFee;
       el('cfgCardFee').value = cfg.cardFee;
       el('cfgBlockFee').value = cfg.blockFee;
@@ -864,8 +954,11 @@
 
     function renderQuickChips() {
       const container = el('quickAmounts');
+      const sym = getActiveSymbol();
       let list = [10, 20, 50, 100, 200];
       let isBs = false;
+      let chipSym = sym;
+
       if (method === 'bcv' && mode === 'targetUsdt') {
         list = [1000, 5000, 10000, 50000, 100000];
         isBs = true;
@@ -874,11 +967,13 @@
         isBs = true;
       } else if (method === 'card') {
         list = [20, 50, 100, 200, 270];
+        chipSym = '$';
       } else if (method === 'ves' && mode === 'fromBalance' && vesCurr === 'USD') {
         list = [5, 20, 50, 100, 270];
+        chipSym = '$';
       }
       container.innerHTML = list
-        .map(v => `<button class="chip" type="button" data-val="${v}">${isBs ? 'Bs. ' + fmtNum(v, 0) : '$' + v}</button>`)
+        .map(v => `<button class="chip" type="button" data-val="${v}">${isBs ? 'Bs. ' + fmtNum(v, 0) : chipSym + v}</button>`)
         .join('');
       container.querySelectorAll('.chip').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -889,21 +984,23 @@
     }
 
     function updateLabels() {
+      const sym = getActiveSymbol();
+      const name = getActiveName();
       const showVesCurr = method === 'ves' && mode === 'fromBalance';
       el('vesCurrWrap').style.display = showVesCurr ? 'block' : 'none';
       el('compareBox').style.display = method === 'bcv' ? 'none' : 'block';
 
       if (method === 'bcv') {
-        el('modeBtnA').textContent = '$ BCV a Bs.';
-        el('modeBtnB').textContent = 'Bs. a $ BCV';
+        el('modeBtnA').textContent = `${sym} BCV a Bs.`;
+        el('modeBtnB').textContent = `Bs. a ${sym} BCV`;
         if (mode === 'fromBalance') {
-          el('inputLabel').textContent = 'Monto en dólares ($ BCV)';
-          el('inputPrefix').textContent = '$';
+          el('inputLabel').textContent = `Monto en ${name} (${sym} BCV)`;
+          el('inputPrefix').textContent = sym;
           el('heroLabel').textContent = 'Total en bolívares';
         } else {
           el('inputLabel').textContent = 'Monto en bolívares (Bs.)';
           el('inputPrefix').textContent = 'Bs';
-          el('heroLabel').textContent = 'Total en dólares BCV';
+          el('heroLabel').textContent = `Total en ${name} BCV`;
         }
       } else {
         el('modeBtnA').textContent = 'Desde mi saldo';
@@ -936,44 +1033,49 @@
       let compareVes = null;
 
       if (method === 'bcv') {
+        const activeRate = getActiveBcvRate();
+        const sym = getActiveSymbol();
+        const name = getActiveName();
+        const code = bcvCurr;
         const buyRate = cfg.bankBuyFee / 100;
+
         if (mode === 'fromBalance') {
-          const bsExact = rawVal * cfg.bcv;
+          const bsExact = rawVal * activeRate;
           const bsBankFee = bsExact * buyRate;
           const bsWithFee = bsExact + bsBankFee;
           el('heroValue').textContent = `Bs. ${fmtNum(bsExact)}`;
-          el('heroSub').textContent = `Tasa BCV: Bs. ${fmtNum(cfg.bcv, 4)}`;
+          el('heroSub').textContent = `Tasa ${sym} BCV: Bs. ${fmtNum(activeRate, 4)}`;
           rowsHtml = [
-            addRow('Monto en dólares', `$${fmtNum(rawVal)}`, 'gold'),
-            addRow('Tasa oficial BCV', `Bs. ${fmtNum(cfg.bcv, 4)}`),
+            addRow(`Monto en ${name}`, `${sym}${fmtNum(rawVal)}`, 'gold'),
+            addRow(`Tasa oficial ${sym} BCV`, `Bs. ${fmtNum(activeRate, 4)}`),
             addRow(`Comisión banco compra (${fmtNum(cfg.bankBuyFee)}%)`, `Bs. ${fmtNum(bsBankFee)}`),
             addRow('Total en Bs. comprando en banco', `Bs. ${fmtNum(bsWithFee)}`, 'green')
           ].join('');
 
           lastSummary = [
-            '📊 Calculadora @abaco.contadores (BCV)',
-            `Monto: $${fmtNum(rawVal)}`,
-            `Tasa BCV: Bs. ${fmtNum(cfg.bcv, 4)}`,
+            `📊 Calculadora @abaco.contadores (${code} BCV)`,
+            `Monto: ${sym}${fmtNum(rawVal)}`,
+            `Tasa ${sym} BCV: Bs. ${fmtNum(activeRate, 4)}`,
             `Equivalente exacto: Bs. ${fmtNum(bsExact)}`,
             `Con comisión banco (${fmtNum(cfg.bankBuyFee)}%): Bs. ${fmtNum(bsWithFee)}`
           ].join('\n');
         } else {
-          const usdExact = cfg.bcv > 0 ? rawVal / cfg.bcv : 0;
-          const usdAfterBankFee = cfg.bcv > 0 ? rawVal / (cfg.bcv * (1 + buyRate)) : 0;
-          el('heroValue').textContent = `$${fmtNum(usdExact)}`;
-          el('heroSub').textContent = `Tasa BCV: Bs. ${fmtNum(cfg.bcv, 4)}`;
+          const fxExact = activeRate > 0 ? rawVal / activeRate : 0;
+          const fxAfterBankFee = activeRate > 0 ? rawVal / (activeRate * (1 + buyRate)) : 0;
+          el('heroValue').textContent = `${sym}${fmtNum(fxExact)}`;
+          el('heroSub').textContent = `Tasa ${sym} BCV: Bs. ${fmtNum(activeRate, 4)}`;
           rowsHtml = [
             addRow('Monto en bolívares', `Bs. ${fmtNum(rawVal)}`, 'gold'),
-            addRow('Tasa oficial BCV', `Bs. ${fmtNum(cfg.bcv, 4)}`),
-            addRow(`$ comprando en banco (-${fmtNum(cfg.bankBuyFee)}%)`, `$${fmtNum(usdAfterBankFee)}`, 'green')
+            addRow(`Tasa oficial ${sym} BCV`, `Bs. ${fmtNum(activeRate, 4)}`),
+            addRow(`${sym} comprando en banco (-${fmtNum(cfg.bankBuyFee)}%)`, `${sym}${fmtNum(fxAfterBankFee)}`, 'green')
           ].join('');
 
           lastSummary = [
-            '📊 Calculadora @abaco.contadores (BCV)',
+            `📊 Calculadora @abaco.contadores (${code} BCV)`,
             `Monto: Bs. ${fmtNum(rawVal)}`,
-            `Tasa BCV: Bs. ${fmtNum(cfg.bcv, 4)}`,
-            `Equivalente exacto: $${fmtNum(usdExact)}`,
-            `Comprando en banco (-${fmtNum(cfg.bankBuyFee)}%): $${fmtNum(usdAfterBankFee)}`
+            `Tasa ${sym} BCV: Bs. ${fmtNum(activeRate, 4)}`,
+            `Equivalente exacto: ${sym}${fmtNum(fxExact)}`,
+            `Comprando en banco (-${fmtNum(cfg.bankBuyFee)}%): ${sym}${fmtNum(fxAfterBankFee)}`
           ].join('\n');
         }
       } else if (method === 'card') {
@@ -995,7 +1097,7 @@
           addRow(`Comisión tarjeta (${fmtNum(cfg.cardFee)}%)`, `$${fmtNum(r.cardFeeUsd)}`),
           addRow(`Bloques de $${fmtNum(cfg.blockSize, 0)} (${r.blocks} × $${fmtNum(cfg.blockFee)})`, `$${fmtNum(r.binanceFee)}`),
           addRow(`Costo en Bs. (incl. ${fmtNum(cfg.bankBuyFee)}% banco)`, `Bs. ${fmtNum(r.bsSpent)}`),
-          addRow('Tasa efectiva vs. BCV', `Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}%)`, 'green')
+          addRow('Tasa efectiva vs. $ BCV', `Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}%)`, 'green')
         ].join('');
 
         lastSummary = [
@@ -1005,7 +1107,7 @@
           `Comisión tarjeta (${fmtNum(cfg.cardFee)}%): $${fmtNum(r.cardFeeUsd)}`,
           `Comisión Binance (${r.blocks} bloques): $${fmtNum(r.binanceFee)}`,
           `USDT netos: ${fmtNum(r.netUsdt)} USDT`,
-          `Tasa efectiva: Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}% vs BCV)`
+          `Tasa efectiva: Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}% vs $ BCV)`
         ].join('\n');
       } else {
         let r;
@@ -1030,7 +1132,7 @@
           addRow('Saldo acreditado en Binance', `Bs. ${fmtNum(r.vesNet)}`),
           addRow(`Tasa Binance est. (+${fmtNum(r.spreadPct)}%)`, `Bs. ${fmtNum(r.convRate)}`),
           addRow('Equivalente en $ a BCV', `$${fmtNum(r.usdBcv)}`),
-          addRow('Tasa efectiva total vs. BCV', `Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}%)`, 'green')
+          addRow('Tasa efectiva total vs. $ BCV', `Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}%)`, 'green')
         ].join('');
 
         lastSummary = [
@@ -1040,7 +1142,7 @@
           `Saldo neto VES: Bs. ${fmtNum(r.vesNet)}`,
           `Tasa Binance est. (+${fmtNum(r.spreadPct)}%): Bs. ${fmtNum(r.convRate)}/USDT`,
           `USDT netos: ${fmtNum(r.netUsdt, 4)} USDT`,
-          `Tasa efectiva: Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}% vs BCV)`
+          `Tasa efectiva: Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}% vs $ BCV)`
         ].join('\n');
       }
 
@@ -1066,7 +1168,21 @@
       }
     }
 
-    // Event bindings
+    // Switch between $ BCV and € BCV
+    document.querySelectorAll('.bcv-curr-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bcv-curr-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        bcvCurr = btn.dataset.bcvcurr;
+        renderBcvBadge(
+          bcvMeta.source === 'manual' ? 'manual' : (bcvMeta.source === 'live' ? 'live' : ''),
+          bcvMeta.updatedAt ? `Actualizado: ${bcvMeta.updatedAt}` : el('bcvBadgeSub').textContent
+        );
+        renderQuickChips();
+        updateUI();
+      });
+    });
+
     document.querySelectorAll('.tab').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
@@ -1115,7 +1231,7 @@
     });
 
     el('amountInput').addEventListener('input', updateUI);
-    el('refreshBcvBtn').addEventListener('click', () => fetchBcvRate(true));
+    el('refreshBcvBtn').addEventListener('click', () => fetchBcvRates(true));
 
     el('clearBtn').addEventListener('click', () => {
       el('amountInput').value = '';
@@ -1136,6 +1252,7 @@
 
     const cfgMap = {
       cfgBcv: 'bcv',
+      cfgEur: 'eur',
       cfgBankBuyFee: 'bankBuyFee',
       cfgCardFee: 'cardFee',
       cfgBlockFee: 'blockFee',
@@ -1150,7 +1267,7 @@
         if (!isNaN(val) && val >= 0) {
           cfg[key] = val;
           saveConfig();
-          if (key === 'bcv') {
+          if (key === 'bcv' || key === 'eur') {
             saveMeta({ source: 'manual', updatedAt: 'Manual' });
             renderBcvBadge('manual', 'Tasa editada manualmente');
           }
@@ -1164,7 +1281,7 @@
       cfg = { ...DEFAULTS };
       saveConfig();
       syncConfigInputs();
-      fetchBcvRate(true);
+      fetchBcvRates(true);
       updateUI();
     });
 
@@ -1191,10 +1308,10 @@
     }
 
     syncConfigInputs();
-    renderBcvBadge('', bcvMeta.updatedAt ? `Última: ${bcvMeta.updatedAt}` : 'Cargando tasa oficial...');
+    renderBcvBadge('', bcvMeta.updatedAt ? `Última: ${bcvMeta.updatedAt}` : 'Cargando tasas oficiales...');
     renderQuickChips();
     updateUI();
-    fetchBcvRate(false);
+    fetchBcvRates(false);
   </script>
 </body>
 </html>

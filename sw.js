@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abaco-calc-v3';
+const CACHE_NAME = 'abaco-calc-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -25,14 +25,12 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  // Network-first for API calls so BCV rate stays fresh
   if (e.request.url.includes('dolarapi.com')) {
     e.respondWith(
       fetch(e.request).catch(() => caches.match(e.request))
     );
     return;
   }
-  // Network-first for index.html so updates appear right away
   if (e.request.mode === 'navigate' || e.request.url.endsWith('index.html')) {
     e.respondWith(
       fetch(e.request).then((res) => {

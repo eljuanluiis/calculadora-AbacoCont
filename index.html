@@ -609,6 +609,79 @@
     .footer strong {
       color: var(--gold);
     }
+
+    .pin-gate {
+      margin-top: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pin-gate-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .pin-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .pin-row input {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      color: var(--text-bright);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-align: center;
+      outline: none;
+    }
+
+    .pin-row input:focus {
+      border-color: var(--gold);
+    }
+
+    .pin-error {
+      font-size: 10.5px;
+      color: var(--danger);
+      min-height: 14px;
+    }
+
+    .btn-unlock {
+      background: var(--gold);
+      color: var(--bg);
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-lock-small {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -690,11 +763,20 @@
       </div>
     </main>
 
-    <details class="settings">
+    <details class="settings" id="settingsDetails">
       <summary>
         <span>Editar comisiones y tasas</span>
-        <span>⚙</span>
+        <span id="settingsLockIcon">🔒</span>
       </summary>
+      <div id="pinGate" class="pin-gate">
+        <div class="pin-gate-title">Ingresa tu clave para editar la configuración</div>
+        <div class="pin-row">
+          <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+          <button type="button" id="unlockBtn" class="btn-unlock">Entrar</button>
+        </div>
+        <div class="pin-error" id="pinError"></div>
+      </div>
+      <div id="settingsUnlocked" style="display:none;">
       <div class="settings-grid">
         <div class="field">
           <label for="cfgBcv">Tasa $ BCV (Bs./USD)</label>
@@ -732,7 +814,11 @@
       </div>
       <div class="settings-note">
         <span>Los cambios se guardan en tu teléfono.</span>
-        <button id="resetCfgBtn" class="link-reset" type="button">Restaurar</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="resetCfgBtn" class="link-reset" type="button">Restaurar</button>
+          <button id="lockSettingsBtn" class="btn-lock-small" type="button">Bloquear</button>
+        </div>
+      </div>
       </div>
     </details>
 
@@ -864,7 +950,50 @@
         if (!updatedAny) throw new Error('Sin respuesta válida');
 
         saveConfig();
-        syncConfigInputs();
+    
+    // PIN Protection for Settings
+    const SETTINGS_PIN = '0411';
+    let settingsUnlocked = false;
+
+    function lockSettings() {
+      settingsUnlocked = false;
+      el('pinGate').style.display = 'flex';
+      el('settingsUnlocked').style.display = 'none';
+      el('settingsLockIcon').textContent = '🔒';
+      el('pinInput').value = '';
+      el('pinError').textContent = '';
+    }
+
+    function tryUnlockSettings() {
+      if (el('pinInput').value.trim() === SETTINGS_PIN) {
+        settingsUnlocked = true;
+        el('pinGate').style.display = 'none';
+        el('settingsUnlocked').style.display = 'block';
+        el('settingsLockIcon').textContent = '⚙';
+        el('pinError').textContent = '';
+        el('pinInput').value = '';
+      } else {
+        el('pinError').textContent = 'Clave incorrecta. Intenta de nuevo.';
+        el('pinInput').value = '';
+        el('pinInput').focus();
+      }
+    }
+
+    el('unlockBtn').addEventListener('click', tryUnlockSettings);
+    el('pinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryUnlockSettings();
+    });
+    el('lockSettingsBtn').addEventListener('click', () => {
+      lockSettings();
+      el('settingsDetails').open = false;
+    });
+    el('settingsDetails').addEventListener('toggle', () => {
+      if (!el('settingsDetails').open && settingsUnlocked) {
+        lockSettings();
+      }
+    });
+
+    syncConfigInputs();
 
         const dateStr = dateIso
           ? new Date(dateIso).toLocaleString('es-VE', {

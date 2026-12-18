@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abaco-calc-v4';
+const CACHE_NAME = 'abaco-calc-v5';
 const ASSETS = [
   './',
   './index.html',

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abaco-calc-v5';
+const CACHE_NAME = 'abaco-calc-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +25,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  if (e.request.url.includes('dolarapi.com')) {
+  if (e.request.url.includes('dolarapi.com') || e.request.url.includes('dolarvzla.com')) {
     e.respondWith(
       fetch(e.request).catch(() => caches.match(e.request))
     );

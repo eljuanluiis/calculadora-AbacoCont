@@ -828,15 +828,16 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'abaco_calc_cfg_v4';
+    const STORAGE_KEY = 'abaco_calc_cfg_v5';
     const OLD_STORAGE_KEY = 'abaco_calc_cfg_v3';
-    const META_KEY = 'abaco_calc_bcv_meta_v4';
+    const META_KEY = 'abaco_calc_bcv_meta_v5';
     const BCV_USD_API_URL = 'https://ve.dolarapi.com/v1/dolares/oficial';
     const BCV_EUR_API_URL = 'https://ve.dolarapi.com/v1/euros/oficial';
+    const DOLARVZLA_API_URL = 'https://rates.dolarvzla.com/bcv/current.json';
 
     const DEFAULTS = {
-      bcv: 939.9151,
-      eur: 1000.0000,
+      bcv: 947.4028,
+      eur: 1011.4472,
       bankBuyFee: 0.5,
       cardFee: 2.5,
       blockFee: 0.62,
@@ -914,98 +915,112 @@
       el('impliedRateHint').textContent = `≈ Bs. ${fmtNum(getBinanceVesRate())} / USDT`;
     }
 
+    function parseIsoDateKey(str) {
+      if (!str) return '';
+      const d = String(str).trim();
+      const m = d.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      const dt = new Date(d);
+      if (isNaN(dt.getTime())) return '';
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function formatBcvDateLabel(dateKey, rawIso) {
+      if (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        const [y, mo, da] = dateKey.split('-');
+        return `${da}/${mo}/${y}`;
+      }
+      if (rawIso) {
+        return new Date(rawIso).toLocaleString('es-VE', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+      return 'Hoy';
+    }
+
     async function fetchBcvRates(manualTrigger = false) {
       if (manualTrigger) {
         el('refreshBcvBtn').textContent = '…';
       }
       try {
-        const [usdRes, eurRes] = await Promise.allSettled([
+        const [usdRes, eurRes, vzlaRes] = await Promise.allSettled([
           fetch(BCV_USD_API_URL, { cache: 'no-store' }),
-          fetch(BCV_EUR_API_URL, { cache: 'no-store' })
+          fetch(BCV_EUR_API_URL, { cache: 'no-store' }),
+          fetch(DOLARVZLA_API_URL, { cache: 'no-store' })
         ]);
 
-        let updatedAny = false;
-        let dateIso = null;
+        const candidates = [];
 
+        // Source 1: DolarApi (USD + EUR)
+        let daUsd = null, daEur = null, daRawDate = null;
         if (usdRes.status === 'fulfilled' && usdRes.value.ok) {
           const data = await usdRes.value.json();
           const rate = parseFloat(data.promedio);
           if (rate && !isNaN(rate)) {
-            cfg.bcv = Number(rate.toFixed(4));
-            dateIso = data.fechaActualizacion || dateIso;
-            updatedAny = true;
+            daUsd = Number(rate.toFixed(4));
+            daRawDate = data.fechaActualizacion || daRawDate;
           }
         }
-
         if (eurRes.status === 'fulfilled' && eurRes.value.ok) {
           const data = await eurRes.value.json();
           const rate = parseFloat(data.promedio);
           if (rate && !isNaN(rate)) {
-            cfg.eur = Number(rate.toFixed(4));
-            dateIso = dateIso || data.fechaActualizacion;
-            updatedAny = true;
+            daEur = Number(rate.toFixed(4));
+            daRawDate = daRawDate || data.fechaActualizacion;
+          }
+        }
+        if (daUsd || daEur) {
+          candidates.push({
+            sourceName: 'DolarApi',
+            usd: daUsd,
+            eur: daEur,
+            dateKey: parseIsoDateKey(daRawDate),
+            rawDate: daRawDate
+          });
+        }
+
+        // Source 2: DolarVZLA CDN (USD + EUR)
+        if (vzlaRes.status === 'fulfilled' && vzlaRes.value.ok) {
+          const data = await vzlaRes.value.json();
+          const cur = data && data.current ? data.current : data;
+          const vUsd = cur && parseFloat(cur.usd);
+          const vEur = cur && parseFloat(cur.eur);
+          const vDate = cur && cur.date ? String(cur.date) : null;
+          if ((vUsd && !isNaN(vUsd)) || (vEur && !isNaN(vEur))) {
+            candidates.push({
+              sourceName: 'DolarVZLA',
+              usd: vUsd && !isNaN(vUsd) ? Number(vUsd.toFixed(4)) : null,
+              eur: vEur && !isNaN(vEur) ? Number(vEur.toFixed(4)) : null,
+              dateKey: parseIsoDateKey(vDate),
+              rawDate: vDate
+            });
           }
         }
 
-        if (!updatedAny) throw new Error('Sin respuesta válida');
+        if (!candidates.length) throw new Error('Sin respuesta válida');
+
+        // Sort newest date first
+        candidates.sort((a, b) => (b.dateKey || '').localeCompare(a.dateKey || ''));
+        const best = candidates[0];
+
+        if (best.usd) cfg.bcv = best.usd;
+        if (best.eur) cfg.eur = best.eur;
+
+        // Fill any missing currency from the other source
+        for (const c of candidates.slice(1)) {
+          if (!best.usd && c.usd) cfg.bcv = c.usd;
+          if (!best.eur && c.eur) cfg.eur = c.eur;
+        }
 
         saveConfig();
-    
-    // PIN Protection for Settings
-    const SETTINGS_PIN = '0411';
-    let settingsUnlocked = false;
+        syncConfigInputs();
 
-    function lockSettings() {
-      settingsUnlocked = false;
-      el('pinGate').style.display = 'flex';
-      el('settingsUnlocked').style.display = 'none';
-      el('settingsLockIcon').textContent = '🔒';
-      el('pinInput').value = '';
-      el('pinError').textContent = '';
-    }
-
-    function tryUnlockSettings() {
-      if (el('pinInput').value.trim() === SETTINGS_PIN) {
-        settingsUnlocked = true;
-        el('pinGate').style.display = 'none';
-        el('settingsUnlocked').style.display = 'block';
-        el('settingsLockIcon').textContent = '⚙';
-        el('pinError').textContent = '';
-        el('pinInput').value = '';
-      } else {
-        el('pinError').textContent = 'Clave incorrecta. Intenta de nuevo.';
-        el('pinInput').value = '';
-        el('pinInput').focus();
-      }
-    }
-
-    el('unlockBtn').addEventListener('click', tryUnlockSettings);
-    el('pinInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') tryUnlockSettings();
-    });
-    el('lockSettingsBtn').addEventListener('click', () => {
-      lockSettings();
-      el('settingsDetails').open = false;
-    });
-    el('settingsDetails').addEventListener('toggle', () => {
-      if (!el('settingsDetails').open && settingsUnlocked) {
-        lockSettings();
-      }
-    });
-
-    syncConfigInputs();
-
-        const dateStr = dateIso
-          ? new Date(dateIso).toLocaleString('es-VE', {
-              day: '2-digit',
-              month: '2-digit',
-              hour: '2-digit',
-              minute: '2-digit'
-            })
-          : 'Hoy';
-
-        saveMeta({ source: 'live', updatedAt: dateStr });
-        renderBcvBadge('live', `Actualizado: ${dateStr}`);
+        const dateStr = formatBcvDateLabel(best.dateKey, best.rawDate);
+        saveMeta({ source: 'live', updatedAt: dateStr, provider: best.sourceName });
+        renderBcvBadge('live', `Fecha valor: ${dateStr} · ${best.sourceName}`);
         updateUI();
       } catch (err) {
         const sub = bcvMeta.updatedAt
@@ -1435,6 +1450,48 @@
         navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
       });
     }
+
+    // PIN Protection for Settings
+    const SETTINGS_PIN = '0411';
+    let settingsUnlocked = false;
+
+    function lockSettings() {
+      settingsUnlocked = false;
+      el('pinGate').style.display = 'flex';
+      el('settingsUnlocked').style.display = 'none';
+      el('settingsLockIcon').textContent = '🔒';
+      el('pinInput').value = '';
+      el('pinError').textContent = '';
+    }
+
+    function tryUnlockSettings() {
+      if (el('pinInput').value.trim() === SETTINGS_PIN) {
+        settingsUnlocked = true;
+        el('pinGate').style.display = 'none';
+        el('settingsUnlocked').style.display = 'block';
+        el('settingsLockIcon').textContent = '⚙';
+        el('pinError').textContent = '';
+        el('pinInput').value = '';
+      } else {
+        el('pinError').textContent = 'Clave incorrecta. Intenta de nuevo.';
+        el('pinInput').value = '';
+        el('pinInput').focus();
+      }
+    }
+
+    el('unlockBtn').addEventListener('click', tryUnlockSettings);
+    el('pinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryUnlockSettings();
+    });
+    el('lockSettingsBtn').addEventListener('click', () => {
+      lockSettings();
+      el('settingsDetails').open = false;
+    });
+    el('settingsDetails').addEventListener('toggle', () => {
+      if (!el('settingsDetails').open && settingsUnlocked) {
+        lockSettings();
+      }
+    });
 
     syncConfigInputs();
     renderBcvBadge('', bcvMeta.updatedAt ? `Última: ${bcvMeta.updatedAt}` : 'Cargando tasas oficiales...');

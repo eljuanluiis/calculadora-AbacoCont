@@ -1,456 +1,405 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111315" />
   <title>Calculadora @abaco.contadores</title>
-
-  <!-- PWA / App Icon -->
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="./favicon.png">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <meta name="theme-color" content="#111315">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Ábaco Calc">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <style>
     :root {
       --bg: #111315;
-      --surface: #181B1F;
-      --surface-2: #20242A;
-      --border: #2C313A;
-      --text: #D8D8D8;
-      --text-bright: #FFFFFF;
-      --muted: #9398A1;
+      --surface: #1B1D20;
+      --surface-2: #23262B;
+      --border: rgba(199, 168, 107, 0.28);
+      --border-soft: rgba(255, 255, 255, 0.08);
       --gold: #C7A86B;
-      --gold-dim: rgba(199, 168, 107, 0.14);
-      --gold-border: rgba(199, 168, 107, 0.45);
+      --gold-dark: #A88A54;
+      --text: #F5F5F5;
+      --silver: #D8D8D8;
+      --muted: #8F9398;
       --green: #4ADE80;
-      --danger: #F87171;
+      --red: #EF4444;
       --radius: 16px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #1A1E24 0%, var(--bg) 55%);
+      background: radial-gradient(circle at top, #1f2226 0%, var(--bg) 55%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 40px;
-      -webkit-font-smoothing: antialiased;
+      padding: 16px 14px 32px;
+      display: flex;
+      justify-content: center;
     }
 
     .app {
+      width: 100%;
       max-width: 460px;
-      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
+    /* Header */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 4px 2px 0;
+      gap: 10px;
+      padding: 4px 2px;
     }
 
-    .brand {
+    .brand-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .brand-logo {
-      width: 44px;
-      height: 44px;
+    .logo-box {
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
-      border: 1px solid var(--gold-border);
-      object-fit: cover;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(145deg, #22252a, #15171a);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
       flex-shrink: 0;
     }
 
-    .brand-text h1 {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-bright);
-      letter-spacing: 0.2px;
-      line-height: 1.2;
-    }
-
-    .brand-text span {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--gold);
-      letter-spacing: 0.6px;
-    }
-
-    .btn-install {
-      display: none;
+    .logo-bar {
+      width: 4px;
+      border-radius: 2px;
       background: var(--gold);
-      color: var(--bg);
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-family: inherit;
-      font-size: 11px;
+    }
+    .logo-bar:nth-child(1) { height: 11px; opacity: 0.7; }
+    .logo-bar:nth-child(2) { height: 17px; opacity: 0.88; }
+    .logo-bar:nth-child(3) { height: 22px; }
+
+    .brand-info h1 {
+      font-size: 15px;
       font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+      color: var(--gold);
+      letter-spacing: 0.2px;
     }
 
-    .bcv-bar {
+    .brand-info p {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Rate bar */
+    .rate-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 11.5px;
     }
 
-    .bcv-info {
+    .rate-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
     }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: var(--muted);
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.55);
       flex-shrink: 0;
     }
 
-    .status-dot.live { background: var(--green); box-shadow: 0 0 8px rgba(74, 222, 128, 0.6); }
-    .status-dot.manual { background: var(--gold); }
-    .status-dot.error { background: var(--danger); }
-
-    .bcv-text {
-      min-width: 0;
+    .status-dot.offline {
+      background: var(--red);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
     }
 
-    .bcv-text strong {
-      color: var(--text-bright);
+    .rate-main {
+      font-size: 13px;
       font-weight: 700;
-    }
-
-    .bcv-sub {
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 500;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .bcv-actions {
+    .rate-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .rate-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
 
-    .bcv-toggle {
-      display: inline-flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .bcv-curr-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .bcv-curr-btn.active {
-      background: var(--gold);
-      color: var(--bg);
-    }
-
-    .btn-refresh {
+    .pill-toggle {
+      display: flex;
       background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--gold);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s ease;
+      border-radius: 999px;
+      padding: 2px;
+      border: 1px solid var(--border-soft);
     }
 
-    .btn-refresh:active {
-      transform: scale(0.95);
-      border-color: var(--gold);
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      background: var(--surface);
-      padding: 5px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-
-    .tab {
+    .pill-toggle button {
       border: none;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
       font-size: 11px;
-      font-weight: 600;
-      padding: 10px 6px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      line-height: 1.2;
-    }
-
-    .tab.active {
-      background: var(--gold);
-      color: var(--bg);
       font-weight: 700;
-      box-shadow: 0 2px 10px rgba(199, 168, 107, 0.25);
+      width: 26px;
+      height: 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
     }
 
+    .pill-toggle button.active {
+      background: var(--gold);
+      color: #111315;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      color: var(--silver);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    .icon-btn:active { transform: rotate(90deg); }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #111315;
+      font-weight: 700;
+    }
+
+    /* Main Card */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .mode-switch {
+    .sub-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .mode-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 8px 10px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .mode-btn.active {
-      border-color: var(--gold);
-      color: var(--gold);
-      background: var(--gold-dim);
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 8px;
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-prefix {
-      position: absolute;
-      left: 14px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--gold);
-      pointer-events: none;
-    }
-
-    .input-wrap input {
-      width: 100%;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 14px 13px 44px;
-      color: var(--text-bright);
-      font-family: inherit;
-      font-size: 20px;
-      font-weight: 700;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .input-wrap input:focus {
-      border-color: var(--gold);
-    }
-
-    .quick-amounts {
-      display: flex;
-      flex-wrap: wrap;
       gap: 6px;
-      margin-top: 10px;
-    }
-
-    .chip {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .chip:active {
-      background: var(--gold-dim);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    .ves-currency-toggle {
-      display: inline-flex;
-      gap: 4px;
       background: var(--bg);
-      padding: 3px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
     }
 
-    .curr-btn {
+    .sub-tab {
       border: none;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 9px;
       cursor: pointer;
+      transition: 0.2s;
     }
 
-    .curr-btn.active {
-      background: var(--surface-2);
+    .sub-tab.active {
+      background: rgba(199, 168, 107, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(199, 168, 107, 0.35);
+    }
+
+    .field-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 14px;
+      height: 52px;
+      gap: 8px;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(199, 168, 107, 0.15);
+    }
+
+    .input-prefix {
+      font-size: 16px;
+      font-weight: 700;
       color: var(--gold);
     }
 
-    .hero-result {
-      margin-top: 16px;
-      background: linear-gradient(135deg, rgba(199, 168, 107, 0.16), rgba(199, 168, 107, 0.05));
-      border: 1px solid var(--gold-border);
+    .input-wrap input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      color: var(--silver);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .chip:active, .chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Highlight result */
+    .result-box {
+      background: linear-gradient(135deg, rgba(199, 168, 107, 0.18), rgba(168, 138, 84, 0.08));
+      border: 1px solid rgba(199, 168, 107, 0.45);
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 14px 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .hero-label {
-      font-size: 11px;
-      font-weight: 600;
+    .result-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
       color: var(--gold);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
-    .hero-sub {
+    .result-meta {
       font-size: 11px;
-      color: var(--muted);
+      color: var(--silver);
       margin-top: 3px;
     }
 
-    .hero-value {
+    .result-value {
       font-size: 22px;
       font-weight: 800;
-      color: var(--text-bright);
+      color: #fff;
       text-align: right;
       white-space: nowrap;
     }
 
-    .rows {
-      margin-top: 14px;
+    /* Breakdown rows */
+    .breakdown {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
+      gap: 8px;
+      padding: 2px 2px 4px;
+      border-bottom: 1px solid var(--border-soft);
     }
 
     .row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
       font-size: 12.5px;
+      gap: 10px;
     }
 
-    .row span:first-child {
-      color: var(--muted);
-    }
+    .row .k { color: var(--muted); }
+    .row .v { font-weight: 600; color: var(--text); text-align: right; }
+    .row .v.green { color: var(--green); }
+    .row .v.gold { color: var(--gold); }
 
-    .row strong {
-      color: var(--text-bright);
-      font-weight: 600;
-      text-align: right;
-    }
-
-    .row strong.gold { color: var(--gold); }
-    .row strong.green { color: var(--green); }
-
-    .compare-box {
-      margin-top: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 11.5px;
-      line-height: 1.5;
-    }
-
+    /* Compare */
     .compare-title {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
-      color: var(--gold);
-      text-transform: uppercase;
       letter-spacing: 0.6px;
-      margin-bottom: 6px;
+      color: var(--muted);
+      text-transform: uppercase;
     }
 
     .compare-grid {
@@ -459,1045 +408,766 @@
       gap: 8px;
     }
 
-    .compare-item {
+    .compare-card {
       background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 11px;
     }
 
-    .compare-item.best {
-      border-color: var(--gold);
+    .compare-card.best {
+      border-color: rgba(199, 168, 107, 0.55);
+      background: rgba(199, 168, 107, 0.08);
     }
 
-    .compare-item .c-name {
+    .compare-tag {
       font-size: 10px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .compare-item .c-val {
-      font-size: 13.5px;
       font-weight: 700;
-      color: var(--text-bright);
-      margin-top: 2px;
-    }
-
-    .compare-item .c-rate {
-      font-size: 10px;
       color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .compare-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .compare-sub {
+      font-size: 10.5px;
+      color: var(--muted);
       margin-top: 2px;
     }
 
+    /* Buttons */
     .actions {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 8px;
-      margin-top: 14px;
     }
 
     .btn-primary {
-      background: var(--gold);
-      color: var(--bg);
       border: none;
-      border-radius: 11px;
-      padding: 12px 14px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #111315;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
+      padding: 12px 16px;
+      border-radius: 12px;
       cursor: pointer;
     }
 
     .btn-secondary {
+      border: 1px solid var(--border-soft);
       background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 12px 14px;
+      color: var(--silver);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 12px;
       cursor: pointer;
     }
 
-    details.settings {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
+    /* Settings */
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
     }
 
-    details.settings summary {
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12.5px;
+    .settings-header h2 {
+      font-size: 13px;
       font-weight: 700;
       color: var(--gold);
-      cursor: pointer;
     }
-
-    details.settings summary::-webkit-details-marker { display: none; }
 
     .settings-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
-    .field label {
+    .mini-field label {
       display: block;
-      font-size: 10px;
-      font-weight: 600;
+      font-size: 10.5px;
       color: var(--muted);
       margin-bottom: 4px;
+      font-weight: 500;
     }
 
-    .field input {
+    .mini-field input {
       width: 100%;
       background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 10px;
-      color: var(--text-bright);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      color: var(--text);
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
+      padding: 9px 10px;
       outline: none;
     }
 
-    .field input:focus {
-      border-color: var(--gold);
-    }
+    .mini-field input:focus { border-color: var(--gold); }
+    .mini-field input:disabled { opacity: 0.55; }
 
-    .field-hint {
+    .mini-note {
       font-size: 10px;
       color: var(--gold);
       margin-top: 4px;
     }
 
-    .settings-note {
+    .settings-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
       font-size: 10.5px;
       color: var(--muted);
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
     }
 
-    .link-reset {
-      background: none;
+    .link-btns {
+      display: flex;
+      gap: 12px;
+    }
+
+    .link-btn {
       border: none;
+      background: transparent;
       color: var(--gold);
       font-family: inherit;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
-      text-decoration: underline;
       cursor: pointer;
+      text-decoration: underline;
     }
 
     .footer {
       text-align: center;
-      font-size: 10.5px;
-      color: var(--muted);
-      padding-top: 2px;
-    }
-
-    .footer strong {
-      color: var(--gold);
-    }
-
-    .pin-gate {
-      margin-top: 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .pin-gate-title {
       font-size: 11px;
-      font-weight: 600;
       color: var(--muted);
+      padding-top: 4px;
     }
 
-    .pin-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-    }
+    .footer strong { color: var(--gold); }
 
-    .pin-row input {
-      width: 100%;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 12px;
-      color: var(--text-bright);
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 4px;
-      text-align: center;
-      outline: none;
-    }
+    .hidden { display: none !important; }
 
-    .pin-row input:focus {
-      border-color: var(--gold);
-    }
-
-    .pin-error {
-      font-size: 10.5px;
-      color: var(--danger);
-      min-height: 14px;
-    }
-
-    .btn-unlock {
-      background: var(--gold);
-      color: var(--bg);
-      border: none;
-      border-radius: 9px;
-      padding: 9px 14px;
-      font-family: inherit;
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #23262B;
+      border: 1px solid var(--gold);
+      color: #fff;
       font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-lock-small {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-family: inherit;
-      font-size: 10px;
       font-weight: 600;
-      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 99;
     }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="header">
-      <div class="brand">
-        <img src="data:image/png;base64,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" alt="Ábaco Contadores" class="brand-logo">
-        <div class="brand-text">
-          <h1>Calculadora</h1>
-          <span>@abaco.contadores</span>
+      <div class="brand-row">
+        <div class="logo-box" aria-hidden="true">
+          <div class="logo-bar"></div>
+          <div class="logo-bar"></div>
+          <div class="logo-bar"></div>
+        </div>
+        <div class="brand-info">
+          <h1>@abaco.contadores</h1>
+          <p>Calculadora de tasas y comisiones</p>
         </div>
       </div>
-      <button id="installBtn" class="btn-install" type="button">Instalar App</button>
     </header>
 
-    <div class="bcv-bar">
-      <div class="bcv-info">
-        <span id="bcvDot" class="status-dot"></span>
-        <div class="bcv-text">
-          <span><span id="bcvBadgeLabel">$ BCV</span>: <strong id="bcvBadgeVal">Bs. 939,92</strong></span>
-          <div class="bcv-sub" id="bcvBadgeSub">Cargando tasas oficiales...</div>
-        </div>
-      </div>
-      <div class="bcv-actions">
-        <div class="bcv-toggle" role="group" aria-label="Cambiar moneda BCV">
-          <button type="button" class="bcv-curr-btn active" data-bcvcurr="USD">$</button>
-          <button type="button" class="bcv-curr-btn" data-bcvcurr="EUR">€</button>
-        </div>
-        <button id="refreshBcvBtn" class="btn-refresh" type="button" title="Actualizar tasas">↻</button>
-      </div>
-    </div>
-
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-method="bcv" id="tabBcv" type="button">Bs. ↔ $ BCV</button>
-      <button class="tab" data-method="card" type="button">Tarjeta Int.</button>
-      <button class="tab" data-method="ves" type="button">Binance VES</button>
-    </div>
-
-    <main class="card">
-      <div class="mode-switch" id="modeSwitch">
-        <button class="mode-btn active" data-mode="fromBalance" id="modeBtnA" type="button">$ BCV a Bs.</button>
-        <button class="mode-btn" data-mode="targetUsdt" id="modeBtnB" type="button">Bs. a $ BCV</button>
-      </div>
-
-      <div id="vesCurrWrap" style="display:none;">
-        <div class="ves-currency-toggle">
-          <button class="curr-btn active" data-curr="USD" type="button">Monto en $ BCV</button>
-          <button class="curr-btn" data-curr="VES" type="button">Monto en Bs.</button>
-        </div>
-      </div>
-
-      <div class="input-group">
-        <label id="inputLabel" for="amountInput">Monto en dólares ($ BCV)</label>
-        <div class="input-wrap">
-          <span id="inputPrefix" class="input-prefix">$</span>
-          <input type="number" id="amountInput" value="100" step="0.01" min="0" inputmode="decimal">
-        </div>
-        <div class="quick-amounts" id="quickAmounts"></div>
-      </div>
-
-      <div class="hero-result">
+    <section class="rate-bar">
+      <div class="rate-left">
+        <span class="status-dot" id="statusDot"></span>
         <div>
-          <div class="hero-label" id="heroLabel">Equivalente en bolívares</div>
-          <div class="hero-sub" id="heroSub">Tasa oficial BCV</div>
+          <div class="rate-main" id="rateDisplay">$ BCV: Bs. 948,4638</div>
+          <div class="rate-sub" id="rateDate">Fecha valor: 22/12/2026 · DolarVZLA</div>
         </div>
-        <div class="hero-value" id="heroValue">Bs. 0,00</div>
+      </div>
+      <div class="rate-actions">
+        <div class="pill-toggle">
+          <button id="btnUsd" class="active" onclick="setDisplayCurrency('usd')">$</button>
+          <button id="btnEur" onclick="setDisplayCurrency('eur')">€</button>
+        </div>
+        <button class="icon-btn" id="btnRefresh" title="Actualizar tasa BCV" onclick="fetchRates()">↻</button>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn" id="tab-bcv" onclick="setTab('bcv')">Bs. ↔ $ BCV</button>
+      <button class="tab-btn active" id="tab-card" onclick="setTab('card')">Tarjeta Int.</button>
+      <button class="tab-btn" id="tab-ves" onclick="setTab('ves')">Binance VES</button>
+    </nav>
+
+    <!-- Main Calculator Card -->
+    <main class="card">
+      <!-- TAB: BS <-> BCV -->
+      <div id="view-bcv" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="bcv-to-bs" onclick="setBcvMode('toBs')">Divisa → Bolívares</button>
+          <button class="sub-tab" id="bcv-to-fx" onclick="setBcvMode('toFx')">Bolívares → Divisa</button>
+        </div>
+        <div>
+          <label class="field-label" id="bcvInputLabel">Monto en dólares ($)</label>
+          <div class="input-wrap">
+            <span class="input-prefix" id="bcvPrefix">$</span>
+            <input type="number" id="bcvAmount" inputmode="decimal" value="100" oninput="calculate()" />
+          </div>
+        </div>
+        <div class="quick-row" id="bcvQuick">
+          <button class="chip" onclick="setVal('bcvAmount', 20)">$20</button>
+          <button class="chip" onclick="setVal('bcvAmount', 50)">$50</button>
+          <button class="chip" onclick="setVal('bcvAmount', 100)">$100</button>
+          <button class="chip" onclick="setVal('bcvAmount', 200)">$200</button>
+          <button class="chip" onclick="setVal('bcvAmount', 500)">$500</button>
+        </div>
+        <div class="result-box">
+          <div>
+            <div class="result-label" id="bcvResLabel">Equivalente en bolívares</div>
+            <div class="result-meta" id="bcvResMeta">Tasa $ BCV: Bs. 948,4638</div>
+          </div>
+          <div class="result-value" id="bcvResValue">Bs. 94.846,38</div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="copySummary()">Copiar resumen</button>
+          <button class="btn-secondary" onclick="clearInputs()">Limpiar</button>
+        </div>
       </div>
 
-      <div class="rows" id="detailRows"></div>
+      <!-- TAB: TARJETA INT. -->
+      <div id="view-card" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="card-mode-saldo" onclick="setCardMode('saldo')">Desde mi saldo</button>
+          <button class="sub-tab" id="card-mode-meta" onclick="setCardMode('meta')">Meta en USDT</button>
+        </div>
 
-      <div class="compare-box" id="compareBox" style="display:none;">
-        <div class="compare-title">Comparativa rápida (mismo monto)</div>
-        <div class="compare-grid" id="compareGrid"></div>
+        <div>
+          <label class="field-label" id="cardInputLabel">Dólares disponibles en cuenta ($)</label>
+          <div class="input-wrap">
+            <span class="input-prefix" id="cardPrefix">$</span>
+            <input type="number" id="cardAmount" inputmode="decimal" value="200" oninput="calculate()" />
+          </div>
+        </div>
+
+        <div class="quick-row">
+          <button class="chip" onclick="setVal('cardAmount', 20)">$20</button>
+          <button class="chip" onclick="setVal('cardAmount', 50)">$50</button>
+          <button class="chip" onclick="setVal('cardAmount', 100)">$100</button>
+          <button class="chip" onclick="setVal('cardAmount', 200)">$200</button>
+          <button class="chip" onclick="setVal('cardAmount', 270)">$270</button>
+        </div>
+
+        <div class="result-box">
+          <div>
+            <div class="result-label" id="cardResLabel">USDT netos a recibir</div>
+            <div class="result-meta" id="cardResMeta">Tasa efectiva: Bs. 1.018,82/USDT (+7,42%)</div>
+          </div>
+          <div class="result-value" id="cardResValue">187,12 USDT</div>
+        </div>
+
+        <div class="breakdown" id="cardBreakdown"></div>
+
+        <div>
+          <div class="compare-title" style="margin-bottom:7px;">Comparativa rápida (mismo monto)</div>
+          <div class="compare-grid">
+            <div class="compare-card" id="cmpCardBox">
+              <div class="compare-tag" id="cmpCardTag">Tarjeta</div>
+              <div class="compare-val" id="cmpCardVal">0,00 USDT</div>
+              <div class="compare-sub" id="cmpCardSub">Bs. 0,00</div>
+            </div>
+            <div class="compare-card" id="cmpVesBox">
+              <div class="compare-tag" id="cmpVesTag">Binance VES</div>
+              <div class="compare-val" id="cmpVesVal">0,00 USDT</div>
+              <div class="compare-sub" id="cmpVesSub">Bs. 0,00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" onclick="copySummary()">Copiar resumen</button>
+          <button class="btn-secondary" onclick="clearInputs()">Limpiar</button>
+        </div>
       </div>
 
-      <div class="actions">
-        <button id="copyBtn" class="btn-primary" type="button">Copiar resumen</button>
-        <button id="clearBtn" class="btn-secondary" type="button">Limpiar</button>
+      <!-- TAB: BINANCE VES -->
+      <div id="view-ves" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="ves-mode-bs" onclick="setVesMode('bs')">Desde Bolívares</button>
+          <button class="sub-tab" id="ves-mode-usdt" onclick="setVesMode('usdt')">Meta en USDT</button>
+        </div>
+
+        <div>
+          <label class="field-label" id="vesInputLabel">Bolívares a depositar (Bs.)</label>
+          <div class="input-wrap">
+            <span class="input-prefix" id="vesPrefix">Bs.</span>
+            <input type="number" id="vesAmount" inputmode="decimal" value="100000" oninput="calculate()" />
+          </div>
+        </div>
+
+        <div class="quick-row" id="vesQuick">
+          <button class="chip" onclick="setVal('vesAmount', 20000)">20k</button>
+          <button class="chip" onclick="setVal('vesAmount', 50000)">50k</button>
+          <button class="chip" onclick="setVal('vesAmount', 100000)">100k</button>
+          <button class="chip" onclick="setVal('vesAmount', 200000)">200k</button>
+        </div>
+
+        <div class="result-box">
+          <div>
+            <div class="result-label" id="vesResLabel">USDT netos estimados</div>
+            <div class="result-meta" id="vesResMeta">Tasa efectiva: Bs. 0,00/USDT</div>
+          </div>
+          <div class="result-value" id="vesResValue">0,00 USDT</div>
+        </div>
+
+        <div class="breakdown" id="vesBreakdown"></div>
+
+        <div class="actions">
+          <button class="btn-primary" onclick="copySummary()">Copiar resumen</button>
+          <button class="btn-secondary" onclick="clearInputs()">Limpiar</button>
+        </div>
       </div>
     </main>
 
-    <details class="settings" id="settingsDetails">
-      <summary>
-        <span>Editar comisiones y tasas</span>
-        <span id="settingsLockIcon">🔒</span>
-      </summary>
-      <div id="pinGate" class="pin-gate">
-        <div class="pin-gate-title">Ingresa tu clave para editar la configuración</div>
-        <div class="pin-row">
-          <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
-          <button type="button" id="unlockBtn" class="btn-unlock">Entrar</button>
-        </div>
-        <div class="pin-error" id="pinError"></div>
+    <!-- Settings Card -->
+    <section class="card">
+      <div class="settings-header" onclick="toggleSettings()">
+        <h2>Editar comisiones y tasas</h2>
+        <span style="color:var(--gold); font-size:14px;" id="settingsArrow">⚙</span>
       </div>
-      <div id="settingsUnlocked" style="display:none;">
-      <div class="settings-grid">
-        <div class="field">
-          <label for="cfgBcv">Tasa $ BCV (Bs./USD)</label>
-          <input type="number" id="cfgBcv" step="0.0001">
+      <div id="settingsBody">
+        <div class="settings-grid">
+          <div class="mini-field">
+            <label>Tasa $ BCV (Bs./USD)</label>
+            <input type="number" step="0.0001" id="cfgUsd" oninput="onCfgChange()" />
+          </div>
+          <div class="mini-field">
+            <label>Tasa € BCV (Bs./EUR)</label>
+            <input type="number" step="0.0001" id="cfgEur" oninput="onCfgChange()" />
+          </div>
+          <div class="mini-field">
+            <label>Compra divisas banco (%)</label>
+            <input type="number" step="0.01" id="cfgBank" oninput="onCfgChange()" />
+          </div>
+          <div class="mini-field">
+            <label>Comisión tarjeta (%)</label>
+            <input type="number" step="0.01" id="cfgCardFee" oninput="onCfgChange()" />
+          </div>
+          <div class="mini-field">
+            <label>Comisión Binance tarjeta (%)</label>
+            <input type="number" step="0.01" id="cfgBinanceCardFee" oninput="onCfgChange()" />
+            <div class="mini-note">3,6% a 4,1% según tarjeta</div>
+          </div>
+          <div class="mini-field">
+            <label>Depósito VES Binance (%)</label>
+            <input type="number" step="0.01" id="cfgVesFee" oninput="onCfgChange()" />
+          </div>
+          <div class="mini-field" style="grid-column: span 2;">
+            <label>Brecha Binance sobre BCV (%)</label>
+            <input type="number" step="0.01" id="cfgSpread" oninput="onCfgChange()" />
+            <div class="mini-note" id="spreadPreview">≈ Bs. 1.067,50 / USDT</div>
+          </div>
         </div>
-        <div class="field">
-          <label for="cfgEur">Tasa € BCV (Bs./EUR)</label>
-          <input type="number" id="cfgEur" step="0.0001">
-        </div>
-        <div class="field">
-          <label for="cfgBankBuyFee">Compra divisas banco (%)</label>
-          <input type="number" id="cfgBankBuyFee" step="0.01">
-        </div>
-        <div class="field">
-          <label for="cfgCardFee">Comisión tarjeta (%)</label>
-          <input type="number" id="cfgCardFee" step="0.01">
-        </div>
-        <div class="field">
-          <label for="cfgBlockFee">Binance tarifa bloque ($)</label>
-          <input type="number" id="cfgBlockFee" step="0.01">
-        </div>
-        <div class="field">
-          <label for="cfgBlockSize">Tamaño de bloque ($)</label>
-          <input type="number" id="cfgBlockSize" step="1">
-        </div>
-        <div class="field">
-          <label for="cfgVesDepositFee">Depósito VES Binance (%)</label>
-          <input type="number" id="cfgVesDepositFee" step="0.01">
-        </div>
-        <div class="field">
-          <label for="cfgVesSpreadPct">Brecha Binance sobre BCV (%)</label>
-          <input type="number" id="cfgVesSpreadPct" step="0.01">
-          <div class="field-hint" id="impliedRateHint">≈ Bs. 1.057,88 / USDT</div>
+        <div class="settings-footer">
+          <span>Los cambios se guardan en tu teléfono.</span>
+          <div class="link-btns">
+            <button class="link-btn" onclick="resetConfig()">Restaurar</button>
+            <button class="link-btn" id="btnLock" onclick="toggleLock()">Bloquear</button>
+          </div>
         </div>
       </div>
-      <div class="settings-note">
-        <span>Los cambios se guardan en tu teléfono.</span>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button id="resetCfgBtn" class="link-reset" type="button">Restaurar</button>
-          <button id="lockSettingsBtn" class="btn-lock-small" type="button">Bloquear</button>
-        </div>
-      </div>
-      </div>
-    </details>
+    </section>
 
-    <div class="footer">
+    <footer class="footer">
       Desarrollado para <strong>@abaco.contadores</strong> · Funciona sin conexión
-    </div>
+    </footer>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'abaco_calc_cfg_v5';
-    const OLD_STORAGE_KEY = 'abaco_calc_cfg_v3';
-    const META_KEY = 'abaco_calc_bcv_meta_v5';
-    const BCV_USD_API_URL = 'https://ve.dolarapi.com/v1/dolares/oficial';
-    const BCV_EUR_API_URL = 'https://ve.dolarapi.com/v1/euros/oficial';
-    const DOLARVZLA_API_URL = 'https://rates.dolarvzla.com/bcv/current.json';
+  <div class="toast" id="toast">Resumen copiado</div>
 
+  <script>
+    const STORAGE_KEY = 'abaco_calc_cfg_v2';
     const DEFAULTS = {
-      bcv: 947.4028,
-      eur: 1011.4472,
-      bankBuyFee: 0.5,
+      usd: 948.4638,
+      eur: 1015.2072,
+      date: '22/12/2026',
+      bankFee: 0.5,
       cardFee: 2.5,
-      blockFee: 0.62,
-      blockSize: 15,
-      vesDepositFee: 1.5,
-      vesSpreadPct: 12.55
+      binanceCardFee: 4.1,
+      vesFee: 1.5,
+      spread: 12.55,
+      locked: false
     };
 
-    let cfg = loadConfig();
-    let bcvMeta = loadMeta();
-    let method = 'bcv'; // 'bcv' | 'card' | 'ves'
-    let bcvCurr = 'USD'; // 'USD' | 'EUR'
-    let mode = 'fromBalance'; // 'fromBalance' | 'targetUsdt'
-    let vesCurr = 'USD'; // 'USD' | 'VES'
-    let lastSummary = '';
-
-    const el = (id) => document.getElementById(id);
-
-    function loadConfig() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_STORAGE_KEY) || '{}');
-        return { ...DEFAULTS, ...saved };
-      } catch {
-        return { ...DEFAULTS };
-      }
-    }
-
-    function saveConfig() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-    }
-
-    function loadMeta() {
-      try {
-        return JSON.parse(localStorage.getItem(META_KEY) || '{}');
-      } catch {
-        return {};
-      }
-    }
-
-    function saveMeta(meta) {
-      bcvMeta = meta;
-      localStorage.setItem(META_KEY, JSON.stringify(meta));
-    }
-
-    function getActiveBcvRate() {
-      return bcvCurr === 'EUR' ? cfg.eur : cfg.bcv;
-    }
-
-    function getActiveSymbol() {
-      return bcvCurr === 'EUR' ? '€' : '$';
-    }
-
-    function getActiveName() {
-      return bcvCurr === 'EUR' ? 'euros' : 'dólares';
-    }
-
-    function getBinanceVesRate() {
-      return cfg.bcv * (1 + (cfg.vesSpreadPct / 100));
-    }
+    let cfg = { ...DEFAULTS };
+    let state = {
+      tab: 'card',
+      displayCurrency: 'usd',
+      bcvMode: 'toBs',
+      cardMode: 'saldo',
+      vesMode: 'bs',
+      lastSummary: ''
+    };
 
     function fmtNum(n, dec = 2) {
-      return Number(n || 0).toLocaleString('es-VE', {
+      if (!isFinite(n)) return '0,00';
+      return n.toLocaleString('es-VE', {
         minimumFractionDigits: dec,
         maximumFractionDigits: dec
       });
     }
 
-    function renderBcvBadge(state, subText) {
-      const sym = getActiveSymbol();
-      el('bcvBadgeLabel').textContent = `${sym} BCV`;
-      el('bcvBadgeVal').textContent = `Bs. ${fmtNum(getActiveBcvRate(), 4)}`;
-      el('tabBcv').textContent = `Bs. ↔ ${sym} BCV`;
-      el('bcvDot').className = 'status-dot' + (state ? ' ' + state : '');
-      if (subText) el('bcvBadgeSub').textContent = subText;
-      el('impliedRateHint').textContent = `≈ Bs. ${fmtNum(getBinanceVesRate())} / USDT`;
+    function fmtDateISO(iso) {
+      if (!iso || typeof iso !== 'string') return cfg.date;
+      const parts = iso.slice(0, 10).split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    function parseIsoDateKey(str) {
-      if (!str) return '';
-      const d = String(str).trim();
-      const m = d.match(/^(\d{4}-\d{2}-\d{2})/);
-      if (m) return m[1];
-      const dt = new Date(d);
-      if (isNaN(dt.getTime())) return '';
-      return dt.toISOString().slice(0, 10);
-    }
-
-    function formatBcvDateLabel(dateKey, rawIso) {
-      if (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
-        const [y, mo, da] = dateKey.split('-');
-        return `${da}/${mo}/${y}`;
-      }
-      if (rawIso) {
-        return new Date(rawIso).toLocaleString('es-VE', {
-          day: '2-digit',
-          month: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-      }
-      return 'Hoy';
-    }
-
-    async function fetchBcvRates(manualTrigger = false) {
-      if (manualTrigger) {
-        el('refreshBcvBtn').textContent = '…';
-      }
+    function loadConfig() {
       try {
-        const [usdRes, eurRes, vzlaRes] = await Promise.allSettled([
-          fetch(BCV_USD_API_URL, { cache: 'no-store' }),
-          fetch(BCV_EUR_API_URL, { cache: 'no-store' }),
-          fetch(DOLARVZLA_API_URL, { cache: 'no-store' })
-        ]);
-
-        const candidates = [];
-
-        // Source 1: DolarApi (USD + EUR)
-        let daUsd = null, daEur = null, daRawDate = null;
-        if (usdRes.status === 'fulfilled' && usdRes.value.ok) {
-          const data = await usdRes.value.json();
-          const rate = parseFloat(data.promedio);
-          if (rate && !isNaN(rate)) {
-            daUsd = Number(rate.toFixed(4));
-            daRawDate = data.fechaActualizacion || daRawDate;
-          }
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && typeof saved === 'object') {
+          cfg = { ...DEFAULTS, ...saved };
         }
-        if (eurRes.status === 'fulfilled' && eurRes.value.ok) {
-          const data = await eurRes.value.json();
-          const rate = parseFloat(data.promedio);
-          if (rate && !isNaN(rate)) {
-            daEur = Number(rate.toFixed(4));
-            daRawDate = daRawDate || data.fechaActualizacion;
-          }
-        }
-        if (daUsd || daEur) {
-          candidates.push({
-            sourceName: 'DolarApi',
-            usd: daUsd,
-            eur: daEur,
-            dateKey: parseIsoDateKey(daRawDate),
-            rawDate: daRawDate
-          });
-        }
-
-        // Source 2: DolarVZLA CDN (USD + EUR)
-        if (vzlaRes.status === 'fulfilled' && vzlaRes.value.ok) {
-          const data = await vzlaRes.value.json();
-          const cur = data && data.current ? data.current : data;
-          const vUsd = cur && parseFloat(cur.usd);
-          const vEur = cur && parseFloat(cur.eur);
-          const vDate = cur && cur.date ? String(cur.date) : null;
-          if ((vUsd && !isNaN(vUsd)) || (vEur && !isNaN(vEur))) {
-            candidates.push({
-              sourceName: 'DolarVZLA',
-              usd: vUsd && !isNaN(vUsd) ? Number(vUsd.toFixed(4)) : null,
-              eur: vEur && !isNaN(vEur) ? Number(vEur.toFixed(4)) : null,
-              dateKey: parseIsoDateKey(vDate),
-              rawDate: vDate
-            });
-          }
-        }
-
-        if (!candidates.length) throw new Error('Sin respuesta válida');
-
-        // Sort newest date first
-        candidates.sort((a, b) => (b.dateKey || '').localeCompare(a.dateKey || ''));
-        const best = candidates[0];
-
-        if (best.usd) cfg.bcv = best.usd;
-        if (best.eur) cfg.eur = best.eur;
-
-        // Fill any missing currency from the other source
-        for (const c of candidates.slice(1)) {
-          if (!best.usd && c.usd) cfg.bcv = c.usd;
-          if (!best.eur && c.eur) cfg.eur = c.eur;
-        }
-
-        saveConfig();
-        syncConfigInputs();
-
-        const dateStr = formatBcvDateLabel(best.dateKey, best.rawDate);
-        saveMeta({ source: 'live', updatedAt: dateStr, provider: best.sourceName });
-        renderBcvBadge('live', `Fecha valor: ${dateStr} · ${best.sourceName}`);
-        updateUI();
-      } catch (err) {
-        const sub = bcvMeta.updatedAt
-          ? `Sin conexión · última: ${bcvMeta.updatedAt}`
-          : 'Sin conexión · tasa guardada';
-        renderBcvBadge('error', sub);
-      } finally {
-        el('refreshBcvBtn').textContent = '↻';
-      }
+      } catch (e) {}
+      syncInputs();
+      updateLockUI();
     }
 
-    function syncConfigInputs() {
-      el('cfgBcv').value = cfg.bcv;
-      el('cfgEur').value = cfg.eur;
-      el('cfgBankBuyFee').value = cfg.bankBuyFee;
-      el('cfgCardFee').value = cfg.cardFee;
-      el('cfgBlockFee').value = cfg.blockFee;
-      el('cfgBlockSize').value = cfg.blockSize;
-      el('cfgVesDepositFee').value = cfg.vesDepositFee;
-      el('cfgVesSpreadPct').value = cfg.vesSpreadPct;
-      el('impliedRateHint').textContent = `≈ Bs. ${fmtNum(getBinanceVesRate())} / USDT`;
-    }
-
-    function calcCardFromBank(bankUsd) {
-      const cardRate = cfg.cardFee / 100;
-      const buyRate = cfg.bankBuyFee / 100;
-      const blockSize = Math.max(1, cfg.blockSize);
-      const binanceCharge = Math.floor((bankUsd / (1 + cardRate)) * 100) / 100;
-      const cardFeeUsd = Math.round(binanceCharge * cardRate * 100) / 100;
-      const blocks = binanceCharge > 0 ? Math.ceil(binanceCharge / blockSize) : 0;
-      const binanceFee = blocks * cfg.blockFee;
-      const netUsdt = Math.max(0, binanceCharge - binanceFee);
-      const bsSpent = bankUsd * cfg.bcv * (1 + buyRate);
-      const effRate = netUsdt > 0 ? bsSpent / netUsdt : 0;
-      const markupPct = netUsdt > 0 && cfg.bcv > 0 ? ((effRate / cfg.bcv) - 1) * 100 : 0;
-      return { bankUsd, binanceCharge, cardFeeUsd, blocks, binanceFee, netUsdt, bsSpent, effRate, markupPct };
-    }
-
-    function calcCardForTargetUsdt(targetUsdt) {
-      const cardRate = cfg.cardFee / 100;
-      const blockSize = Math.max(1, cfg.blockSize);
-      if (targetUsdt <= 0) return calcCardFromBank(0);
-      let blocks = Math.max(1, Math.ceil(targetUsdt / Math.max(0.01, blockSize - cfg.blockFee)));
-      let charge = targetUsdt + blocks * cfg.blockFee;
-      for (let i = 0; i < 6; i++) {
-        const neededBlocks = Math.ceil(charge / blockSize);
-        if (neededBlocks === blocks) break;
-        blocks = neededBlocks;
-        charge = targetUsdt + blocks * cfg.blockFee;
-      }
-      charge = Math.ceil(charge * 100) / 100;
-      const bankUsd = Math.ceil(charge * (1 + cardRate) * 100) / 100;
-      return calcCardFromBank(bankUsd);
-    }
-
-    function calcVesFromGross(bsGross) {
-      const depRate = cfg.vesDepositFee / 100;
-      const convRate = getBinanceVesRate();
-      const depFeeBs = bsGross * depRate;
-      const vesNet = Math.max(0, bsGross - depFeeBs);
-      const netUsdt = convRate > 0 ? vesNet / convRate : 0;
-      const usdBcv = cfg.bcv > 0 ? bsGross / cfg.bcv : 0;
-      const effRate = netUsdt > 0 ? bsGross / netUsdt : 0;
-      const markupPct = netUsdt > 0 && cfg.bcv > 0 ? ((effRate / cfg.bcv) - 1) * 100 : 0;
-      return { bsGross, depFeeBs, vesNet, netUsdt, usdBcv, convRate, effRate, markupPct, spreadPct: cfg.vesSpreadPct };
-    }
-
-    function calcVesForTargetUsdt(targetUsdt) {
-      const depRate = cfg.vesDepositFee / 100;
-      const convRate = getBinanceVesRate();
-      const vesNetNeeded = targetUsdt * convRate;
-      const bsGross = depRate < 1 ? vesNetNeeded / (1 - depRate) : 0;
-      return calcVesFromGross(bsGross);
-    }
-
-    function renderQuickChips() {
-      const container = el('quickAmounts');
-      const sym = getActiveSymbol();
-      let list = [10, 20, 50, 100, 200];
-      let isBs = false;
-      let chipSym = sym;
-
-      if (method === 'bcv' && mode === 'targetUsdt') {
-        list = [1000, 5000, 10000, 50000, 100000];
-        isBs = true;
-      } else if (method === 'ves' && mode === 'fromBalance' && vesCurr === 'VES') {
-        list = [5000, 15000, 50000, 100000];
-        isBs = true;
-      } else if (method === 'card') {
-        list = [20, 50, 100, 200, 270];
-        chipSym = '$';
-      } else if (method === 'ves' && mode === 'fromBalance' && vesCurr === 'USD') {
-        list = [5, 20, 50, 100, 270];
-        chipSym = '$';
-      }
-      container.innerHTML = list
-        .map(v => `<button class="chip" type="button" data-val="${v}">${isBs ? 'Bs. ' + fmtNum(v, 0) : chipSym + v}</button>`)
-        .join('');
-      container.querySelectorAll('.chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          el('amountInput').value = btn.dataset.val;
-          updateUI();
-        });
-      });
-    }
-
-    function updateLabels() {
-      const sym = getActiveSymbol();
-      const name = getActiveName();
-      const showVesCurr = method === 'ves' && mode === 'fromBalance';
-      el('vesCurrWrap').style.display = showVesCurr ? 'block' : 'none';
-      el('compareBox').style.display = method === 'bcv' ? 'none' : 'block';
-
-      if (method === 'bcv') {
-        el('modeBtnA').textContent = `${sym} BCV a Bs.`;
-        el('modeBtnB').textContent = `Bs. a ${sym} BCV`;
-        if (mode === 'fromBalance') {
-          el('inputLabel').textContent = `Monto en ${name} (${sym} BCV)`;
-          el('inputPrefix').textContent = sym;
-          el('heroLabel').textContent = 'Total en bolívares';
-        } else {
-          el('inputLabel').textContent = 'Monto en bolívares (Bs.)';
-          el('inputPrefix').textContent = 'Bs';
-          el('heroLabel').textContent = `Total en ${name} BCV`;
-        }
-      } else {
-        el('modeBtnA').textContent = 'Desde mi saldo';
-        el('modeBtnB').textContent = 'Meta en USDT';
-        if (mode === 'targetUsdt') {
-          el('inputLabel').textContent = 'USDT netos que deseas recibir';
-          el('inputPrefix').textContent = '₮';
-          el('heroLabel').textContent = method === 'card' ? 'Saldo necesario en cuenta' : 'Bolívares a transferir';
-        } else if (method === 'card') {
-          el('inputLabel').textContent = 'Dólares disponibles en cuenta ($)';
-          el('inputPrefix').textContent = '$';
-          el('heroLabel').textContent = 'USDT netos a recibir';
-        } else {
-          el('inputLabel').textContent = vesCurr === 'VES' ? 'Bolívares a transferir (Bs.)' : 'Equivalente en dólares a BCV ($)';
-          el('inputPrefix').textContent = vesCurr === 'VES' ? 'Bs' : '$';
-          el('heroLabel').textContent = 'USDT netos a recibir';
-        }
-      }
-    }
-
-    function addRow(label, value, cls = '') {
-      return `<div class="row"><span>${label}</span><strong class="${cls}">${value}</strong></div>`;
-    }
-
-    function updateUI() {
-      updateLabels();
-      const rawVal = parseFloat(el('amountInput').value) || 0;
-      let rowsHtml = '';
-      let compareCard = null;
-      let compareVes = null;
-
-      if (method === 'bcv') {
-        const activeRate = getActiveBcvRate();
-        const sym = getActiveSymbol();
-        const name = getActiveName();
-        const code = bcvCurr;
-        const buyRate = cfg.bankBuyFee / 100;
-
-        if (mode === 'fromBalance') {
-          const bsExact = rawVal * activeRate;
-          const bsBankFee = bsExact * buyRate;
-          const bsWithFee = bsExact + bsBankFee;
-          el('heroValue').textContent = `Bs. ${fmtNum(bsExact)}`;
-          el('heroSub').textContent = `Tasa ${sym} BCV: Bs. ${fmtNum(activeRate, 4)}`;
-          rowsHtml = [
-            addRow(`Monto en ${name}`, `${sym}${fmtNum(rawVal)}`, 'gold'),
-            addRow(`Tasa oficial ${sym} BCV`, `Bs. ${fmtNum(activeRate, 4)}`),
-            addRow(`Comisión banco compra (${fmtNum(cfg.bankBuyFee)}%)`, `Bs. ${fmtNum(bsBankFee)}`),
-            addRow('Total en Bs. comprando en banco', `Bs. ${fmtNum(bsWithFee)}`, 'green')
-          ].join('');
-
-          lastSummary = [
-            `📊 Calculadora @abaco.contadores (${code} BCV)`,
-            `Monto: ${sym}${fmtNum(rawVal)}`,
-            `Tasa ${sym} BCV: Bs. ${fmtNum(activeRate, 4)}`,
-            `Equivalente exacto: Bs. ${fmtNum(bsExact)}`,
-            `Con comisión banco (${fmtNum(cfg.bankBuyFee)}%): Bs. ${fmtNum(bsWithFee)}`
-          ].join('\n');
-        } else {
-          const fxExact = activeRate > 0 ? rawVal / activeRate : 0;
-          const fxAfterBankFee = activeRate > 0 ? rawVal / (activeRate * (1 + buyRate)) : 0;
-          el('heroValue').textContent = `${sym}${fmtNum(fxExact)}`;
-          el('heroSub').textContent = `Tasa ${sym} BCV: Bs. ${fmtNum(activeRate, 4)}`;
-          rowsHtml = [
-            addRow('Monto en bolívares', `Bs. ${fmtNum(rawVal)}`, 'gold'),
-            addRow(`Tasa oficial ${sym} BCV`, `Bs. ${fmtNum(activeRate, 4)}`),
-            addRow(`${sym} comprando en banco (-${fmtNum(cfg.bankBuyFee)}%)`, `${sym}${fmtNum(fxAfterBankFee)}`, 'green')
-          ].join('');
-
-          lastSummary = [
-            `📊 Calculadora @abaco.contadores (${code} BCV)`,
-            `Monto: Bs. ${fmtNum(rawVal)}`,
-            `Tasa ${sym} BCV: Bs. ${fmtNum(activeRate, 4)}`,
-            `Equivalente exacto: ${sym}${fmtNum(fxExact)}`,
-            `Comprando en banco (-${fmtNum(cfg.bankBuyFee)}%): ${sym}${fmtNum(fxAfterBankFee)}`
-          ].join('\n');
-        }
-      } else if (method === 'card') {
-        const r = mode === 'fromBalance' ? calcCardFromBank(rawVal) : calcCardForTargetUsdt(rawVal);
-        compareCard = r;
-        const equivBs = mode === 'fromBalance' ? rawVal * cfg.bcv : r.bankUsd * cfg.bcv;
-        compareVes = mode === 'fromBalance' ? calcVesFromGross(equivBs) : calcVesForTargetUsdt(rawVal);
-
-        if (mode === 'fromBalance') {
-          el('heroValue').textContent = `${fmtNum(r.netUsdt)} USDT`;
-          el('heroSub').textContent = `Tasa efectiva: Bs. ${fmtNum(r.effRate)}/USDT (+${fmtNum(r.markupPct)}%)`;
-        } else {
-          el('heroValue').textContent = `$${fmtNum(r.bankUsd)}`;
-          el('heroSub').textContent = `Recibes aprox. ${fmtNum(r.netUsdt)} USDT netos`;
-        }
-
-        rowsHtml = [
-          addRow('Monto a colocar en Binance', `$${fmtNum(r.binanceCharge)}`, 'gold'),
-          addRow(`Comisión tarjeta (${fmtNum(cfg.cardFee)}%)`, `$${fmtNum(r.cardFeeUsd)}`),
-          addRow(`Bloques de $${fmtNum(cfg.blockSize, 0)} (${r.blocks} × $${fmtNum(cfg.blockFee)})`, `$${fmtNum(r.binanceFee)}`),
-          addRow(`Costo en Bs. (incl. ${fmtNum(cfg.bankBuyFee)}% banco)`, `Bs. ${fmtNum(r.bsSpent)}`),
-          addRow('Tasa efectiva vs. $ BCV', `Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}%)`, 'green')
-        ].join('');
-
-        lastSummary = [
-          '📊 Calculadora @abaco.contadores (Tarjeta)',
-          `Saldo en cuenta: $${fmtNum(r.bankUsd)}`,
-          `Colocar en Binance: $${fmtNum(r.binanceCharge)}`,
-          `Comisión tarjeta (${fmtNum(cfg.cardFee)}%): $${fmtNum(r.cardFeeUsd)}`,
-          `Comisión Binance (${r.blocks} bloques): $${fmtNum(r.binanceFee)}`,
-          `USDT netos: ${fmtNum(r.netUsdt)} USDT`,
-          `Tasa efectiva: Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}% vs $ BCV)`
-        ].join('\n');
-      } else {
-        let r;
-        if (mode === 'fromBalance') {
-          const bsGross = vesCurr === 'VES' ? rawVal : rawVal * cfg.bcv;
-          r = calcVesFromGross(bsGross);
-          compareVes = r;
-          compareCard = calcCardFromBank(r.usdBcv);
-          el('heroValue').textContent = `${fmtNum(r.netUsdt, 4)} USDT`;
-          el('heroSub').textContent = `Tasa efectiva: Bs. ${fmtNum(r.effRate)}/USDT (+${fmtNum(r.markupPct)}%)`;
-        } else {
-          r = calcVesForTargetUsdt(rawVal);
-          compareVes = r;
-          compareCard = calcCardForTargetUsdt(rawVal);
-          el('heroValue').textContent = `Bs. ${fmtNum(r.bsGross)}`;
-          el('heroSub').textContent = `Equivale a $${fmtNum(r.usdBcv)} a BCV`;
-        }
-
-        rowsHtml = [
-          addRow('Transferencia bruta (VES)', `Bs. ${fmtNum(r.bsGross)}`, 'gold'),
-          addRow(`Comisión depósito (${fmtNum(cfg.vesDepositFee)}%)`, `- Bs. ${fmtNum(r.depFeeBs)}`),
-          addRow('Saldo acreditado en Binance', `Bs. ${fmtNum(r.vesNet)}`),
-          addRow(`Tasa Binance est. (+${fmtNum(r.spreadPct)}%)`, `Bs. ${fmtNum(r.convRate)}`),
-          addRow('Equivalente en $ a BCV', `$${fmtNum(r.usdBcv)}`),
-          addRow('Tasa efectiva total vs. $ BCV', `Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}%)`, 'green')
-        ].join('');
-
-        lastSummary = [
-          '📊 Calculadora @abaco.contadores (Binance VES)',
-          `Transferencia: Bs. ${fmtNum(r.bsGross)} ($${fmtNum(r.usdBcv)} BCV)`,
-          `Comisión depósito (${fmtNum(cfg.vesDepositFee)}%): Bs. ${fmtNum(r.depFeeBs)}`,
-          `Saldo neto VES: Bs. ${fmtNum(r.vesNet)}`,
-          `Tasa Binance est. (+${fmtNum(r.spreadPct)}%): Bs. ${fmtNum(r.convRate)}/USDT`,
-          `USDT netos: ${fmtNum(r.netUsdt, 4)} USDT`,
-          `Tasa efectiva: Bs. ${fmtNum(r.effRate)} (+${fmtNum(r.markupPct)}% vs $ BCV)`
-        ].join('\n');
-      }
-
-      el('detailRows').innerHTML = rowsHtml;
-
-      if (compareCard && compareVes) {
-        const cardBetter = mode === 'fromBalance'
-          ? compareCard.netUsdt >= compareVes.netUsdt
-          : compareCard.bsSpent <= compareVes.bsGross;
-
-        el('compareGrid').innerHTML = `
-          <div class="compare-item ${cardBetter ? 'best' : ''}">
-            <div class="c-name">Tarjeta ${cardBetter ? '★ Mejor' : ''}</div>
-            <div class="c-val">${mode === 'fromBalance' ? fmtNum(compareCard.netUsdt) + ' USDT' : '$' + fmtNum(compareCard.bankUsd)}</div>
-            <div class="c-rate">Bs. ${fmtNum(compareCard.effRate)} (+${fmtNum(compareCard.markupPct)}%)</div>
-          </div>
-          <div class="compare-item ${!cardBetter ? 'best' : ''}">
-            <div class="c-name">Binance VES ${!cardBetter ? '★ Mejor' : ''}</div>
-            <div class="c-val">${mode === 'fromBalance' ? fmtNum(compareVes.netUsdt) + ' USDT' : 'Bs. ' + fmtNum(compareVes.bsGross, 0)}</div>
-            <div class="c-rate">Bs. ${fmtNum(compareVes.effRate)} (+${fmtNum(compareVes.markupPct)}%)</div>
-          </div>
-        `;
-      }
-    }
-
-    // Switch between $ BCV and € BCV
-    document.querySelectorAll('.bcv-curr-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.bcv-curr-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        bcvCurr = btn.dataset.bcvcurr;
-        renderBcvBadge(
-          bcvMeta.source === 'manual' ? 'manual' : (bcvMeta.source === 'live' ? 'live' : ''),
-          bcvMeta.updatedAt ? `Actualizado: ${bcvMeta.updatedAt}` : el('bcvBadgeSub').textContent
-        );
-        renderQuickChips();
-        updateUI();
-      });
-    });
-
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        method = btn.dataset.method;
-        if (method === 'bcv' && mode === 'targetUsdt' && parseFloat(el('amountInput').value) < 500) {
-          el('amountInput').value = 10000;
-        } else if (method !== 'bcv' && parseFloat(el('amountInput').value) >= 1000 && !(method === 'ves' && vesCurr === 'VES')) {
-          el('amountInput').value = 100;
-        }
-        renderQuickChips();
-        updateUI();
-      });
-    });
-
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        mode = btn.dataset.mode;
-        if (method === 'bcv') {
-          if (mode === 'targetUsdt' && parseFloat(el('amountInput').value) < 500) {
-            el('amountInput').value = 10000;
-          } else if (mode === 'fromBalance' && parseFloat(el('amountInput').value) >= 1000) {
-            el('amountInput').value = 100;
-          }
-        }
-        renderQuickChips();
-        updateUI();
-      });
-    });
-
-    document.querySelectorAll('.curr-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.curr-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        vesCurr = btn.dataset.curr;
-        if (vesCurr === 'VES' && parseFloat(el('amountInput').value) < 500) {
-          el('amountInput').value = 5000;
-        } else if (vesCurr === 'USD' && parseFloat(el('amountInput').value) >= 1000) {
-          el('amountInput').value = 100;
-        }
-        renderQuickChips();
-        updateUI();
-      });
-    });
-
-    el('amountInput').addEventListener('input', updateUI);
-    el('refreshBcvBtn').addEventListener('click', () => fetchBcvRates(true));
-
-    el('clearBtn').addEventListener('click', () => {
-      el('amountInput').value = '';
-      el('amountInput').focus();
-      updateUI();
-    });
-
-    el('copyBtn').addEventListener('click', async () => {
+    function saveConfig() {
       try {
-        await navigator.clipboard.writeText(lastSummary);
-        el('copyBtn').textContent = '¡Copiado!';
-        setTimeout(() => (el('copyBtn').textContent = 'Copiar resumen'), 1600);
-      } catch {
-        el('copyBtn').textContent = 'Copia no disponible';
-        setTimeout(() => (el('copyBtn').textContent = 'Copiar resumen'), 1600);
-      }
-    });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
 
-    const cfgMap = {
-      cfgBcv: 'bcv',
-      cfgEur: 'eur',
-      cfgBankBuyFee: 'bankBuyFee',
-      cfgCardFee: 'cardFee',
-      cfgBlockFee: 'blockFee',
-      cfgBlockSize: 'blockSize',
-      cfgVesDepositFee: 'vesDepositFee',
-      cfgVesSpreadPct: 'vesSpreadPct'
-    };
+    function syncInputs() {
+      document.getElementById('cfgUsd').value = cfg.usd;
+      document.getElementById('cfgEur').value = cfg.eur;
+      document.getElementById('cfgBank').value = cfg.bankFee;
+      document.getElementById('cfgCardFee').value = cfg.cardFee;
+      document.getElementById('cfgBinanceCardFee').value = cfg.binanceCardFee;
+      document.getElementById('cfgVesFee').value = cfg.vesFee;
+      document.getElementById('cfgSpread').value = cfg.spread;
+    }
 
-    Object.entries(cfgMap).forEach(([id, key]) => {
-      el(id).addEventListener('input', () => {
-        const val = parseFloat(el(id).value);
-        if (!isNaN(val) && val >= 0) {
-          cfg[key] = val;
-          saveConfig();
-          if (key === 'bcv' || key === 'eur') {
-            saveMeta({ source: 'manual', updatedAt: 'Manual' });
-            renderBcvBadge('manual', 'Tasa editada manualmente');
-          }
-          el('impliedRateHint').textContent = `≈ Bs. ${fmtNum(getBinanceVesRate())} / USDT`;
-          updateUI();
-        }
-      });
-    });
-
-    el('resetCfgBtn').addEventListener('click', () => {
-      cfg = { ...DEFAULTS };
+    function onCfgChange() {
+      if (cfg.locked) return;
+      cfg.usd = parseFloat(document.getElementById('cfgUsd').value) || 0;
+      cfg.eur = parseFloat(document.getElementById('cfgEur').value) || 0;
+      cfg.bankFee = parseFloat(document.getElementById('cfgBank').value) || 0;
+      cfg.cardFee = parseFloat(document.getElementById('cfgCardFee').value) || 0;
+      cfg.binanceCardFee = parseFloat(document.getElementById('cfgBinanceCardFee').value) || 0;
+      cfg.vesFee = parseFloat(document.getElementById('cfgVesFee').value) || 0;
+      cfg.spread = parseFloat(document.getElementById('cfgSpread').value) || 0;
       saveConfig();
-      syncConfigInputs();
-      fetchBcvRates(true);
-      updateUI();
-    });
+      updateRateBar();
+      calculate();
+    }
 
-    // PWA Install Prompt
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      el('installBtn').style.display = 'inline-block';
-    });
+    function resetConfig() {
+      const keepRates = { usd: cfg.usd, eur: cfg.eur, date: cfg.date };
+      cfg = { ...DEFAULTS, ...keepRates, locked: false };
+      saveConfig();
+      syncInputs();
+      updateLockUI();
+      updateRateBar();
+      calculate();
+      showToast('Valores restaurados');
+    }
 
-    el('installBtn').addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      el('installBtn').style.display = 'none';
-    });
+    function toggleLock() {
+      cfg.locked = !cfg.locked;
+      saveConfig();
+      updateLockUI();
+    }
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
+    function updateLockUI() {
+      const ids = ['cfgUsd','cfgEur','cfgBank','cfgCardFee','cfgBinanceCardFee','cfgVesFee','cfgSpread'];
+      ids.forEach(id => {
+        document.getElementById(id).disabled = cfg.locked;
+      });
+      document.getElementById('btnLock').textContent = cfg.locked ? 'Desbloquear' : 'Bloquear';
+    }
+
+    function toggleSettings() {
+      const body = document.getElementById('settingsBody');
+      body.classList.toggle('hidden');
+    }
+
+    function setDisplayCurrency(cur) {
+      state.displayCurrency = cur;
+      document.getElementById('btnUsd').classList.toggle('active', cur === 'usd');
+      document.getElementById('btnEur').classList.toggle('active', cur === 'eur');
+      updateRateBar();
+      calculate();
+    }
+
+    function updateRateBar() {
+      const isUsd = state.displayCurrency === 'usd';
+      const rate = isUsd ? cfg.usd : cfg.eur;
+      document.getElementById('rateDisplay').textContent = `${isUsd ? '$ BCV' : '€ BCV'}: Bs. ${fmtNum(rate, 4)}`;
+      document.getElementById('rateDate').textContent = `Fecha valor: ${cfg.date} · DolarVZLA`;
+      const binRate = cfg.usd * (1 + cfg.spread / 100);
+      document.getElementById('spreadPreview').textContent = `≈ Bs. ${fmtNum(binRate, 2)} / USDT`;
+    }
+
+    async function fetchRates() {
+      const dot = document.getElementById('statusDot');
+      try {
+        const res = await fetch('https://rates.dolarvzla.com/bcv/current.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP error');
+        const data = await res.json();
+        if (data?.current?.usd) {
+          cfg.usd = Number(data.current.usd);
+          cfg.eur = Number(data.current.eur || cfg.eur);
+          cfg.date = fmtDateISO(data.current.date);
+          dot.classList.remove('offline');
+          saveConfig();
+          syncInputs();
+          updateRateBar();
+          calculate();
+          showToast('Tasa BCV actualizada');
+        }
+      } catch (e) {
+        dot.classList.add('offline');
+        showToast('Sin conexión · usando tasa guardada');
+      }
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      ['bcv', 'card', 'ves'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      calculate();
+    }
+
+    function setBcvMode(mode) {
+      state.bcvMode = mode;
+      document.getElementById('bcv-to-bs').classList.toggle('active', mode === 'toBs');
+      document.getElementById('bcv-to-fx').classList.toggle('active', mode === 'toFx');
+      document.getElementById('bcvPrefix').textContent = mode === 'toBs' ? (state.displayCurrency === 'usd' ? '$' : '€') : 'Bs.';
+      document.getElementById('bcvInputLabel').textContent = mode === 'toBs'
+        ? `Monto en ${state.displayCurrency === 'usd' ? 'dólares ($)' : 'euros (€)'}`
+        : `Monto en bolívares (Bs.)`;
+      calculate();
+    }
+
+    function setCardMode(mode) {
+      state.cardMode = mode;
+      document.getElementById('card-mode-saldo').classList.toggle('active', mode === 'saldo');
+      document.getElementById('card-mode-meta').classList.toggle('active', mode === 'meta');
+      document.getElementById('cardInputLabel').textContent = mode === 'saldo'
+        ? 'Dólares disponibles en cuenta ($)'
+        : 'USDT netos que deseas recibir';
+      document.getElementById('cardPrefix').textContent = mode === 'saldo' ? '$' : 'USDT';
+      calculate();
+    }
+
+    function setVesMode(mode) {
+      state.vesMode = mode;
+      document.getElementById('ves-mode-bs').classList.toggle('active', mode === 'bs');
+      document.getElementById('ves-mode-usdt').classList.toggle('active', mode === 'usdt');
+      document.getElementById('vesInputLabel').textContent = mode === 'bs'
+        ? 'Bolívares a depositar (Bs.)'
+        : 'USDT netos que deseas recibir';
+      document.getElementById('vesPrefix').textContent = mode === 'bs' ? 'Bs.' : 'USDT';
+      calculate();
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculate();
+    }
+
+    function clearInputs() {
+      if (state.tab === 'bcv') document.getElementById('bcvAmount').value = '';
+      if (state.tab === 'card') document.getElementById('cardAmount').value = '';
+      if (state.tab === 'ves') document.getElementById('vesAmount').value = '';
+      calculate();
+    }
+
+    function rowHTML(k, v, cls = '') {
+      return `<div class="row"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`;
+    }
+
+    function calculate() {
+      const rateUsd = cfg.usd || 1;
+      const rateEur = cfg.eur || 1;
+      const curRate = state.displayCurrency === 'usd' ? rateUsd : rateEur;
+      const curSym = state.displayCurrency === 'usd' ? '$' : '€';
+      const binVesRate = rateUsd * (1 + cfg.spread / 100);
+
+      if (state.tab === 'bcv') {
+        const amt = parseFloat(document.getElementById('bcvAmount').value) || 0;
+        if (state.bcvMode === 'toBs') {
+          document.getElementById('bcvPrefix').textContent = curSym;
+          document.getElementById('bcvInputLabel').textContent = `Monto en ${state.displayCurrency === 'usd' ? 'dólares ($)' : 'euros (€)'}`;
+          const res = amt * curRate;
+          document.getElementById('bcvResLabel').textContent = 'Equivalente en bolívares';
+          document.getElementById('bcvResMeta').textContent = `Tasa ${curSym} BCV: Bs. ${fmtNum(curRate, 4)}`;
+          document.getElementById('bcvResValue').textContent = `Bs. ${fmtNum(res, 2)}`;
+          state.lastSummary = `Calculadora @abaco.contadores\n${curSym} ${fmtNum(amt, 2)} = Bs. ${fmtNum(res, 2)}\nTasa ${curSym} BCV: Bs. ${fmtNum(curRate, 4)} (${cfg.date})`;
+        } else {
+          const res = curRate > 0 ? amt / curRate : 0;
+          document.getElementById('bcvResLabel').textContent = `Equivalente en ${curSym === '$' ? 'dólares' : 'euros'}`;
+          document.getElementById('bcvResMeta').textContent = `Tasa ${curSym} BCV: Bs. ${fmtNum(curRate, 4)}`;
+          document.getElementById('bcvResValue').textContent = `${curSym} ${fmtNum(res, 2)}`;
+          state.lastSummary = `Calculadora @abaco.contadores\nBs. ${fmtNum(amt, 2)} = ${curSym} ${fmtNum(res, 2)}\nTasa ${curSym} BCV: Bs. ${fmtNum(curRate, 4)} (${cfg.date})`;
+        }
+      }
+
+      if (state.tab === 'card') {
+        const input = parseFloat(document.getElementById('cardAmount').value) || 0;
+        let saldo, montoBinance, comTarjeta, comBinance, usdtNetos;
+
+        if (state.cardMode === 'saldo') {
+          saldo = input;
+          montoBinance = Number((saldo / (1 + cfg.cardFee / 100)).toFixed(2));
+          comTarjeta = Number((saldo - montoBinance).toFixed(2));
+          comBinance = Number((montoBinance * (cfg.binanceCardFee / 100)).toFixed(2));
+          usdtNetos = Number((montoBinance - comBinance).toFixed(2));
+        } else {
+          usdtNetos = input;
+          const denom = 1 - (cfg.binanceCardFee / 100);
+          montoBinance = denom > 0 ? Number((usdtNetos / denom).toFixed(2)) : 0;
+          comBinance = Number((montoBinance - usdtNetos).toFixed(2));
+          comTarjeta = Number((montoBinance * (cfg.cardFee / 100)).toFixed(2));
+          saldo = Number((montoBinance + comTarjeta).toFixed(2));
+        }
+
+        const costoBs = saldo * rateUsd * (1 + cfg.bankFee / 100);
+        const effCard = usdtNetos > 0 ? costoBs / usdtNetos : 0;
+        const spreadCard = rateUsd > 0 && effCard > 0 ? ((effCard / rateUsd) - 1) * 100 : 0;
+
+        document.getElementById('cardResLabel').textContent = state.cardMode === 'saldo'
+          ? 'USDT netos a recibir'
+          : 'Saldo requerido en cuenta';
+        document.getElementById('cardResValue').textContent = state.cardMode === 'saldo'
+          ? `${fmtNum(usdtNetos, 2)} USDT`
+          : `$${fmtNum(saldo, 2)}`;
+        document.getElementById('cardResMeta').textContent =
+          `Tasa efectiva: Bs. ${fmtNum(effCard, 2)}/USDT (+${fmtNum(spreadCard, 2)}%)`;
+
+        document.getElementById('cardBreakdown').innerHTML =
+          rowHTML('Monto a colocar en Binance', `$${fmtNum(montoBinance, 2)}`, 'gold') +
+          rowHTML(`Comisión tarjeta (${fmtNum(cfg.cardFee, 2)}%)`, `$${fmtNum(comTarjeta, 2)}`) +
+          rowHTML(`Comisión Binance (${fmtNum(cfg.binanceCardFee, 2)}%)`, `$${fmtNum(comBinance, 2)}`) +
+          rowHTML(`Costo en Bs. (incl. ${fmtNum(cfg.bankFee, 2)}% banco)`, `Bs. ${fmtNum(costoBs, 2)}`) +
+          rowHTML('Tasa efectiva vs. $ BCV', `Bs. ${fmtNum(effCard, 2)} (+${fmtNum(spreadCard, 2)}%)`, 'green');
+
+        // Comparativa rápida con el mismo costo en Bs.
+        const vesUsdt = binVesRate > 0 ? (costoBs / (1 + cfg.vesFee / 100)) / binVesRate : 0;
+        const effVes = vesUsdt > 0 ? costoBs / vesUsdt : 0;
+        const spreadVes = rateUsd > 0 && effVes > 0 ? ((effVes / rateUsd) - 1) * 100 : 0;
+
+        const cardWins = usdtNetos >= vesUsdt;
+        document.getElementById('cmpCardBox').classList.toggle('best', cardWins);
+        document.getElementById('cmpVesBox').classList.toggle('best', !cardWins);
+        document.getElementById('cmpCardTag').textContent = cardWins ? 'Tarjeta ★ Mejor' : 'Tarjeta';
+        document.getElementById('cmpVesTag').textContent = !cardWins ? 'Binance VES ★ Mejor' : 'Binance VES';
+
+        document.getElementById('cmpCardVal').textContent = `${fmtNum(usdtNetos, 2)} USDT`;
+        document.getElementById('cmpCardSub').textContent = `Bs. ${fmtNum(effCard, 2)} (+${fmtNum(spreadCard, 2)}%)`;
+        document.getElementById('cmpVesVal').textContent = `${fmtNum(vesUsdt, 2)} USDT`;
+        document.getElementById('cmpVesSub').textContent = `Bs. ${fmtNum(effVes, 2)} (+${fmtNum(spreadVes, 2)}%)`;
+
+        state.lastSummary =
+          `Calculadora @abaco.contadores (Tarjeta Int.)\n` +
+          `Saldo en cuenta: $${fmtNum(saldo, 2)}\n` +
+          `Monto en Binance: $${fmtNum(montoBinance, 2)}\n` +
+          `Comisión tarjeta (${fmtNum(cfg.cardFee, 2)}%): $${fmtNum(comTarjeta, 2)}\n` +
+          `Comisión Binance (${fmtNum(cfg.binanceCardFee, 2)}%): $${fmtNum(comBinance, 2)}\n` +
+          `USDT netos: ${fmtNum(usdtNetos, 2)} USDT\n` +
+          `Costo en Bs.: Bs. ${fmtNum(costoBs, 2)}\n` +
+          `Tasa efectiva: Bs. ${fmtNum(effCard, 2)}/USDT (+${fmtNum(spreadCard, 2)}%)\n` +
+          `Comparativa Binance VES: ${fmtNum(vesUsdt, 2)} USDT (Bs. ${fmtNum(effVes, 2)})`;
+      }
+
+      if (state.tab === 'ves') {
+        const input = parseFloat(document.getElementById('vesAmount').value) || 0;
+        let montoBs, comBs, usdtNetos;
+
+        if (state.vesMode === 'bs') {
+          montoBs = input;
+          const netBs = montoBs / (1 + cfg.vesFee / 100);
+          comBs = montoBs - netBs;
+          usdtNetos = binVesRate > 0 ? netBs / binVesRate : 0;
+        } else {
+          usdtNetos = input;
+          const netBs = usdtNetos * binVesRate;
+          montoBs = netBs * (1 + cfg.vesFee / 100);
+          comBs = montoBs - netBs;
+        }
+
+        const eff = usdtNetos > 0 ? montoBs / usdtNetos : 0;
+        const spreadEff = rateUsd > 0 && eff > 0 ? ((eff / rateUsd) - 1) * 100 : 0;
+
+        document.getElementById('vesResLabel').textContent = state.vesMode === 'bs'
+          ? 'USDT netos estimados'
+          : 'Bolívares requeridos';
+        document.getElementById('vesResValue').textContent = state.vesMode === 'bs'
+          ? `${fmtNum(usdtNetos, 2)} USDT`
+          : `Bs. ${fmtNum(montoBs, 2)}`;
+        document.getElementById('vesResMeta').textContent =
+          `Tasa efectiva: Bs. ${fmtNum(eff, 2)}/USDT (+${fmtNum(spreadEff, 2)}%)`;
+
+        document.getElementById('vesBreakdown').innerHTML =
+          rowHTML('Tasa Binance estimada', `Bs. ${fmtNum(binVesRate, 2)} / USDT`, 'gold') +
+          rowHTML(`Comisión depósito (${fmtNum(cfg.vesFee, 2)}%)`, `Bs. ${fmtNum(comBs, 2)}`) +
+          rowHTML('Total en Bolívares', `Bs. ${fmtNum(montoBs, 2)}`) +
+          rowHTML('Tasa efectiva vs. $ BCV', `Bs. ${fmtNum(eff, 2)} (+${fmtNum(spreadEff, 2)}%)`, 'green');
+
+        state.lastSummary =
+          `Calculadora @abaco.contadores (Binance VES)\n` +
+          `Bolívares: Bs. ${fmtNum(montoBs, 2)}\n` +
+          `Comisión (${fmtNum(cfg.vesFee, 2)}%): Bs. ${fmtNum(comBs, 2)}\n` +
+          `USDT estimados: ${fmtNum(usdtNetos, 2)} USDT\n` +
+          `Tasa efectiva: Bs. ${fmtNum(eff, 2)}/USDT (+${fmtNum(spreadEff, 2)}%)`;
+      }
+    }
+
+    function copySummary() {
+      if (!state.lastSummary) return;
+      navigator.clipboard.writeText(state.lastSummary).then(() => {
+        showToast('Resumen copiado al portapapeles');
+      }).catch(() => {
+        showToast('No se pudo copiar');
       });
     }
 
-    // PIN Protection for Settings
-    const SETTINGS_PIN = '0411';
-    let settingsUnlocked = false;
-
-    function lockSettings() {
-      settingsUnlocked = false;
-      el('pinGate').style.display = 'flex';
-      el('settingsUnlocked').style.display = 'none';
-      el('settingsLockIcon').textContent = '🔒';
-      el('pinInput').value = '';
-      el('pinError').textContent = '';
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    function tryUnlockSettings() {
-      if (el('pinInput').value.trim() === SETTINGS_PIN) {
-        settingsUnlocked = true;
-        el('pinGate').style.display = 'none';
-        el('settingsUnlocked').style.display = 'block';
-        el('settingsLockIcon').textContent = '⚙';
-        el('pinError').textContent = '';
-        el('pinInput').value = '';
-      } else {
-        el('pinError').textContent = 'Clave incorrecta. Intenta de nuevo.';
-        el('pinInput').value = '';
-        el('pinInput').focus();
-      }
-    }
-
-    el('unlockBtn').addEventListener('click', tryUnlockSettings);
-    el('pinInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') tryUnlockSettings();
-    });
-    el('lockSettingsBtn').addEventListener('click', () => {
-      lockSettings();
-      el('settingsDetails').open = false;
-    });
-    el('settingsDetails').addEventListener('toggle', () => {
-      if (!el('settingsDetails').open && settingsUnlocked) {
-        lockSettings();
-      }
-    });
-
-    syncConfigInputs();
-    renderBcvBadge('', bcvMeta.updatedAt ? `Última: ${bcvMeta.updatedAt}` : 'Cargando tasas oficiales...');
-    renderQuickChips();
-    updateUI();
-    fetchBcvRates(false);
+    loadConfig();
+    updateRateBar();
+    calculate();
+    fetchRates();
   </script>
 </body>
 </html>
